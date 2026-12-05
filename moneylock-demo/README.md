@@ -18,8 +18,8 @@ python3 -m http.server 8080
 
 ### 웹 데모 (배포 완료 · GitHub Pages)
 
-**https://dreamersdreaming.github.io/nicefarm-moneylock-demo/** — 설치·서버 없이 브라우저에서 바로 열립니다. 제출 링크로 이 주소를 쓰면 됩니다.
-소스: https://github.com/DreamersDreaming/nicefarm-moneylock-demo
+**https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-demo/** — 설치·서버 없이 브라우저에서 바로 열립니다. 제출 링크로 이 주소를 쓰면 됩니다.
+소스: https://github.com/DreamersDreaming/nicefarm-settlement-calculator/tree/main/moneylock-demo
 
 ### 배포 (Netlify · 30초)
 1. https://app.netlify.com/drop 접속
