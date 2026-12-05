@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>머니락 MoneyLock — AI 정산 검증 · Solana 온체인 증빙 데모 | 좋은농장(NiceFarm)</title>
+<meta name="description" content="좋은농장(NiceFarm) 머니락 — 농산물 납품채권 AI 정산 검증, 유통사 담합 방지 3중 잠금, Solana Devnet 온체인 증빙 시연. 2026 부산 블록체인 해커톤 Track 02 Solana Venture." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="머니락 MoneyLock — AI 정산 검증 · Solana 온체인 증빙 데모" />
+<meta property="og:description" content="5건 2,047만 원 정산 검증 · 3중 잠금(수취인 고정·오라클 2-of-3·AI 동결) · Solana Devnet 해시 증빙. 좋은농장(NiceFarm) 부산 블록체인 해커톤 Track 02." />
+<meta name="theme-color" content="#0b2e21" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2e21'/%3E%3Cpath d='M16 7l6 3v6c0 4-2.6 6.8-6 9-3.4-2.2-6-5-6-9v-6z' fill='%238ee000'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ── 사이드바 ─────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <a class="brand" href="#" data-nav="dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="#0f3d2a" stroke="#2f6b4f"/>
+          <path d="M20 8.5l7.4 3.6v7c0 5-3.2 8.3-7.4 10.9-4.2-2.6-7.4-5.9-7.4-10.9v-7z" fill="none" stroke="#8ee000" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M16.6 19.8l2.6 2.6 4.6-5.2" fill="none" stroke="#8ee000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>머니락 <em>MoneyLock</em></strong>
+        <small>좋은농장(NiceFarm)</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="데모 화면">
+      <button class="nav-item is-active" data-nav="dashboard" type="button">
+        <span class="nav-ico" aria-hidden="true">01</span>
+        <span class="nav-label">정산 검증 대시보드<small>5건 · 2,047만 원</small></span>
+      </button>
+      <button class="nav-item" data-nav="lock" type="button">
+        <span class="nav-ico" aria-hidden="true">02</span>
+        <span class="nav-label">3중 잠금 시뮬레이터<small>담합·자전거래 차단</small></span>
+      </button>
+      <button class="nav-item" data-nav="chain" type="button">
+        <span class="nav-ico" aria-hidden="true">03</span>
+        <span class="nav-label">솔라나 온체인 증빙<small>Devnet · Memo · SHA-256</small></span>
+      </button>
+      <button class="nav-item" data-nav="guide" type="button">
+        <span class="nav-ico" aria-hidden="true">04</span>
+        <span class="nav-label">3분 시연 가이드<small>데모데이 스크립트</small></span>
+      </button>
+    </nav>
+
+    <div class="side-works">
+      <div class="sw-title">이 화면에서 실제로 계산됩니다</div>
+      <ul>
+        <li><b>5건</b> 증빙 4자 대조 · 4단계 판정</li>
+        <li><b>3중 잠금</b> 조건 판정 · 해제 차단</li>
+        <li><b>SHA-256</b> 해시 생성(브라우저)</li>
+        <li><b>Devnet Memo</b> 실제 트랜잭션 전송</li>
+      </ul>
+      <p class="sw-foot">합성 데이터 · 실제 자산 없음</p>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="net-card">
+        <div class="net-row">
+          <span class="dot" id="netDot"></span>
+          <span class="net-name">Solana Devnet</span>
+          <span class="net-slot" id="netSlot">—</span>
+        </div>
+        <div class="net-sub" id="netSub">RPC 연결 확인 중…</div>
+      </div>
+      <p class="side-note">시연용 합성 데이터입니다.<br />고객사명은 <b>S 영농조합법인</b>으로 마스킹되어 있으며, 개인정보·계좌번호는 포함하지 않습니다.</p>
+    </div>
+  </aside>
+
+  <!-- ── 본문 ─────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="track-tag">2026 부산 블록체인 해커톤</span>
+        <span class="track-sub">Track 02 · Solana Venture</span>
+      </div>
+      <div class="topbar-right">
+        <span class="chip chip-mask">합성 데이터 · S 영농조합법인</span>
+        <button class="chip chip-ghost" id="btnPrint" type="button" title="현재 화면을 인쇄/PDF로 저장">화면 저장</button>
+      </div>
+    </header>
+
+    <!-- ═══ 1. 정산 검증 대시보드 ═══════════════════════════════ -->
+    <section class="view is-active" id="view-dashboard" aria-labelledby="h-dashboard">
+      <div class="page-head">
+        <div>
+          <h1 id="h-dashboard">정산 검증 대시보드</h1>
+          <p class="lede">정산서·세금계산서·통장 입금·계근표를 AI가 대조하고, 고정 산식으로 실수취 납품채권을 검산합니다.
+            <b>통과 2건 1,080만 원</b>만 한도에 반영하고 <b>3건 967만 원</b>은 자동 보류합니다.</p>
+        </div>
+        <div class="run-box">
+          <div class="run-meta" id="runMeta">—</div>
+          <button class="btn btn-primary" id="btnRun" type="button">
+            <span class="btn-ico" aria-hidden="true">▶</span> AI 검증 실행
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"><!-- JS --></div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <div class="card-title">
+            <h2>납품 LOT 검증 결과</h2>
+            <span class="muted" id="tableSummary">5건 · 총 20,470,000원</span>
+          </div>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="판정 필터" id="statusFilter">
+              <button class="seg-btn is-active" data-status="ALL" type="button">전체 <span class="seg-n">5</span></button>
+              <button class="seg-btn" data-status="PASS" type="button">통과 <span class="seg-n">2</span></button>
+              <button class="seg-btn" data-status="HOLD" type="button">보류 <span class="seg-n">1</span></button>
+              <button class="seg-btn" data-status="REVIEW" type="button">검토 <span class="seg-n">1</span></button>
+              <button class="seg-btn" data-status="CONFLICT" type="button">불일치 <span class="seg-n">1</span></button>
+            </div>
+            <label class="search">
+              <span class="sr-only">LOT 검색</span>
+              <input type="search" id="searchLot" placeholder="LOT 번호·품목 검색" autocomplete="off" />
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="grid" id="lotTable">
+            <thead>
+              <tr>
+                <th scope="col">출하 LOT</th>
+                <th scope="col">품목 · 유통사</th>
+                <th scope="col" class="num">청구 원금</th>
+                <th scope="col" class="num">확정 감액</th>
+                <th scope="col" class="num">분쟁 보류</th>
+                <th scope="col" class="num">계약 상계</th>
+                <th scope="col" class="num">기지급</th>
+                <th scope="col" class="num">미확정 차액</th>
+                <th scope="col">판정</th>
+                <th scope="col" aria-label="상세"></th>
+              </tr>
+            </thead>
+            <tbody id="lotTbody"><!-- JS --></tbody>
+            <tfoot id="lotTfoot"><!-- JS --></tfoot>
+          </table>
+        </div>
+        <div class="table-note">
+          <span class="legend"><i class="dot dot-pass"></i>PASS 통과</span>
+          <span class="legend"><i class="dot dot-hold"></i>HOLD 보류</span>
+          <span class="legend"><i class="dot dot-review"></i>REVIEW 검토</span>
+          <span class="legend"><i class="dot dot-conflict"></i>CONFLICT 불일치</span>
+          <span class="spacer"></span>
+          <span>* 행을 누르면 증빙 대조표와 한도 산출 근거가 열립니다.</span>
+        </div>
+        <p class="table-footnote">* S-1106-C는 청구 3,750,000원 = 기지급 3,000,000원 + 분쟁 보류 500,000원 + 미확정 차액 250,000원으로 구성되며, 분쟁 보류와 미확정 차액은 합계 행에 각각 한 번씩만 반영됩니다. 합계는 청구 20,470,000원 = 기지급 16,200,000원 + 확정 감액 300,000원 + 분쟁 보류 500,000원 + 계약 상계 100,000원 + 미확정 차액 3,370,000원으로 일치합니다.</p>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>한도 산출 · 과잉대출 차단</h2></div></div>
+          <div class="limit-body" id="limitBody"><!-- JS --></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>검증 파이프라인</h2><span class="muted">시제품 실측 · 662건 오류 0건</span></div></div>
+          <ol class="pipeline" id="pipeline"><!-- JS --></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 2. 3중 잠금 ═════════════════════════════════════════ -->
+    <section class="view" id="view-lock" aria-labelledby="h-lock">
+      <div class="page-head">
+        <div>
+          <h1 id="h-lock">3중 잠금 시뮬레이터</h1>
+          <p class="lede">유통사 두 곳이 짜고 가짜 납품으로 에스크로 자금을 빼돌리는 담합·자전거래를 막습니다.
+            <b>“누구에게”</b>(수취인 고정) · <b>“실제 거래인지”</b>(2-of-3 오라클) · <b>“규모가 정상인지”</b>(AI 동결)를 각각 독립 검증하며, 하나라도 걸리면 대금은 에스크로에 남습니다.</p>
+        </div>
+        <div class="escrow-tag" id="escrowTag"><!-- JS --></div>
+      </div>
+
+      <div class="lock-rail" id="lockRail"><!-- JS --></div>
+
+      <div class="lock-grid">
+        <!-- Lock 1 -->
+        <article class="card lock-card" id="lockCard1">
+          <header class="lock-head">
+            <span class="lock-no">LOCK 1</span>
+            <h2>수취인 지갑 고정 · KYC 화이트리스트</h2>
+            <span class="lock-state" data-lockstate="1">—</span>
+          </header>
+          <p class="lock-desc">에스크로 생성 트랜잭션에서 <code>recipient</code> 필드를 확정(immutable)하고, KYC 인증을 마친 산지 지갑만 해제 대상으로 허용합니다.</p>
+
+          <div class="wallet-fixed">
+            <div class="wf-row">
+              <span class="wf-label">수취인 (fixed)</span>
+              <span class="mono truncate" id="payeeWallet">—</span>
+              <button class="icon-btn" type="button" data-copy="payeeWallet" title="주소 복사">⧉</button>
+            </div>
+            <div class="wf-row sub">
+              <span class="wf-label">예금주</span>
+              <span><b>S 영농조합법인</b> · 사업자 인증 완료 · KYC 화이트리스트 <span class="ok-mark">등록됨</span></span>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">제3자 지갑으로 수취인 변경 시도</span>
+            <div class="field-row">
+              <input type="text" id="recipientInput" placeholder="변경할 지갑 주소(Devnet)" spellcheck="false" autocomplete="off" />
+              <button class="btn btn-sm" type="button" id="btnRandomWallet">제3자 주소 생성</button>
+            </div>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-danger" type="button" id="btnChangeRecipient">수취인 변경 트랜잭션 실행</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="btnWhitelistedWallet">화이트리스트 지갑으로 변경</button>
+          </div>
+          <div class="result-banner" id="lock1Result" hidden></div>
+          <div class="whitelist-box">
+            <div class="wl-head">KYC 화이트리스트 <span>등록 1지갑</span></div>
+            <div class="wl-row"><code class="mono">5xrG…fnfy</code><span class="ok-mark">S 영농조합법인 · 사업자 인증</span></div>
+            <div class="wl-note">변경 시도 차단 <b id="lock1Attempts">0</b>회 · <code>recipient</code>는 생성 후 항상 immutable</div>
+          </div>
+        </article>
+
+        <!-- Lock 2 -->
+        <article class="card lock-card" id="lockCard2">
+          <header class="lock-head">
+            <span class="lock-no">LOCK 2</span>
+            <h2>외부 제3자 오라클 2-of-3 교차검증</h2>
+            <span class="lock-state" data-lockstate="2">—</span>
+          </header>
+          <p class="lock-desc">당사자 둘의 입고 확인만으로는 부족합니다. 국세청 전자세금계산서 · 도매시장 공판장 정산 · 물류 계근·송장 중 <b>2개 이상</b>이 일치해야 에스크로가 해제됩니다.</p>
+          <div class="oracle-list" id="oracleList"><!-- JS --></div>
+          <div class="threshold">
+            <div class="threshold-bar"><span id="oracleBar"></span></div>
+            <div class="threshold-meta"><span><b id="oracleCount">0/3</b> 충족</span><span>해제 조건 2/3</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" type="button" data-oracle-scenario="all">정상 거래 (3/3)</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-oracle-scenario="nts-only">세금계산서만 (1/3)</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-oracle-scenario="party-only">당사자 입고확인만 (0/3)</button>
+          </div>
+          <div class="result-banner" id="lock2Result" hidden></div>
+        </article>
+
+        <!-- Lock 3 -->
+        <article class="card lock-card" id="lockCard3">
+          <header class="lock-head">
+            <span class="lock-no">LOCK 3</span>
+            <h2>AI 이상탐지 자동 동결</h2>
+            <span class="lock-state" data-lockstate="3">—</span>
+          </header>
+          <p class="lock-desc">평월 출하량·당일 도매시세 범위를 벗어나면(3배 이상) AI가 즉시 출금 락을 겁니다. 동결 상태에서는 사람 검토 없이 해제할 수 없습니다.</p>
+
+          <div class="slider-field">
+            <div class="slider-head"><span>출하량 배수</span><b id="volVal">1.0×</b></div>
+            <input type="range" id="volRange" min="1" max="5" step="0.1" value="1" />
+            <div class="slider-foot"><span>평월 1,400kg</span><span id="volKg">1,400kg</span></div>
+          </div>
+          <div class="slider-field">
+            <div class="slider-head"><span>정산 단가 배수</span><b id="priceVal">1.0×</b></div>
+            <input type="range" id="priceRange" min="1" max="5" step="0.1" value="1" />
+            <div class="slider-foot"><span>계약 단가 2,000원/kg</span><span id="priceWon">2,000원/kg</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" type="button" data-anomaly-scenario="normal">정상 규모</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-anomaly-scenario="volume">출하량 3.4배 부풀리기</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-anomaly-scenario="price">단가 3.2배 부풀리기</button>
+          </div>
+          <div class="result-banner" id="lock3Result" hidden></div>
+        </article>
+      </div>
+
+      <div class="cols lock-bottom">
+        <div class="card release-card">
+          <div class="card-head"><div class="card-title"><h2>에스크로 해제 실행</h2></div></div>
+          <div class="release-body">
+            <div class="release-amount">
+              <span class="ra-label">잠긴 정산 대금</span>
+              <strong id="escrowAmount">10,800,000원</strong>
+              <span class="ra-sub" id="escrowMeta">S 영농조합법인 · PASS 2건</span>
+            </div>
+            <ul class="check-list" id="releaseCheck"><!-- JS --></ul>
+            <button class="btn btn-release" type="button" id="btnRelease" disabled>에스크로 해제 · 산지 지갑 지급</button>
+            <p class="hint" id="releaseHint">세 잠금을 모두 통과해야 해제할 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="card console-card">
+          <div class="card-head">
+            <div class="card-title"><h2>프로그램 로그</h2><span class="muted">시뮬레이션</span></div>
+            <button class="icon-btn" type="button" id="btnClearLog" title="로그 지우기">지우기</button>
+          </div>
+          <div class="console" id="programLog" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 3. 온체인 증빙 ══════════════════════════════════════ -->
+    <section class="view" id="view-chain" aria-labelledby="h-chain">
+      <div class="page-head">
+        <div>
+          <h1 id="h-chain">솔라나 온체인 증빙</h1>
+          <p class="lede">검증 결과의 <b>SHA-256 해시</b>만 Solana Devnet <code>Memo</code> 프로그램에 기록합니다. 원본 문서·농가 실명·계좌번호는 온체인에 올리지 않습니다.
+            지갑이 없어도 내장 Devnet 지갑으로 즉시 트랜잭션을 만들 수 있습니다.</p>
+        </div>
+        <div class="chain-badge" id="chainBadge"><!-- JS --></div>
+      </div>
+
+      <div class="chain-grid">
+        <!-- 왼쪽: 대상 + 해시 -->
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>① 증빙 대상 선택</h2><span class="muted">off-chain → hash</span></div></div>
+          <div class="chain-body">
+            <label class="field">
+              <span class="field-label">온체인에 기록할 검증 결과</span>
+              <select id="anchorSelect" class="select"><!-- JS --></select>
+            </label>
+
+            <div class="payload-box">
+              <div class="payload-head">
+                <span>Canonical payload (JSON)</span>
+                <span class="muted" id="payloadBytes">—</span>
+              </div>
+              <pre class="code" id="payloadPre">—</pre>
+            </div>
+
+            <div class="hash-box">
+              <div class="hash-head">
+                <span>SHA-256</span>
+                <div class="hash-actions">
+                  <button class="icon-btn" type="button" data-copy="hashValue" title="해시 복사">⧉</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="btnRehash">다시 계산</button>
+                </div>
+              </div>
+              <code class="hash" id="hashValue">—</code>
+              <div class="hash-foot" id="hashFoot">—</div>
+            </div>
+
+            <div class="memo-box">
+              <div class="payload-head"><span>Memo 프로그램에 실릴 문자열</span><span class="muted" id="memoBytes">—</span></div>
+              <pre class="code code-memo" id="memoPre">—</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 서명·전송 -->
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>② 서명 · 전송</h2><span class="muted">Devnet</span></div></div>
+          <div class="chain-body">
+            <div class="mode-tabs" role="tablist" aria-label="서명 방식">
+              <button class="mode-tab is-active" type="button" role="tab" data-mode="demo" aria-selected="true">
+                <b>내장 Devnet 지갑</b><span>지갑 설치 없이 즉시 테스트</span>
+              </button>
+              <button class="mode-tab" type="button" role="tab" data-mode="wallet" aria-selected="false">
+                <b>Phantom / Solflare</b><span>심사위원 지갑 연결</span>
+              </button>
+            </div>
+
+            <div class="mode-pane is-active" id="paneDemo">
+              <div class="wallet-card">
+                <div class="wc-top">
+                  <span class="wc-badge">DEMO</span>
+                  <span class="wc-net">Devnet 전용 · 실제 자산 없음</span>
+                </div>
+                <div class="wc-row"><span>주소</span><code class="mono truncate" id="demoAddr">—</code><button class="icon-btn" type="button" data-copy="demoAddr">⧉</button></div>
+                <div class="wc-row"><span>잔액</span><b id="demoBalance">—</b><button class="btn btn-ghost btn-xs" type="button" id="btnRefreshBalance">새로고침</button></div>
+                <div class="wc-actions">
+                  <a class="btn btn-ghost btn-sm" id="faucetLink" href="https://faucet.solana.com/" target="_blank" rel="noopener">Faucet에서 SOL 받기</a>
+                  <button class="btn btn-ghost btn-sm" type="button" id="btnNewKey">새 키페어 생성</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mode-pane" id="paneWallet">
+              <div class="wallet-card">
+                <div class="wc-top"><span class="wc-badge wc-badge-wallet">WALLET</span><span class="wc-net">Phantom · Solflare</span></div>
+                <div class="wc-row"><span>지갑</span><b id="walletState">연결되지 않음</b></div>
+                <div class="wc-row"><span>주소</span><code class="mono truncate" id="walletAddr">—</code><button class="icon-btn" type="button" data-copy="walletAddr">⧉</button></div>
+                <div class="wc-row"><span>네트워크</span><b id="walletNet">—</b></div>
+                <div class="wc-actions">
+                  <button class="btn btn-outline btn-sm" type="button" id="btnConnect">지갑 연결</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="btnDisconnect" disabled>연결 해제</button>
+                </div>
+              </div>
+              <p class="hint" id="walletHint">지갑이 없으면 <b>내장 Devnet 지갑</b> 탭을 사용하세요. 연결 시 네트워크를 Devnet으로 맞춰 주세요.</p>
+            </div>
+
+            <div class="result-banner warn" id="demoWarn" hidden></div>
+
+            <button class="btn btn-chain" type="button" id="btnAnchor">
+              <span class="chain-glyph" aria-hidden="true">◎</span> Solana Devnet에 해시 기록
+            </button>
+            <div class="tx-result" id="txResult" hidden></div>
+
+            <div class="privacy-note">
+              <b>온체인에는 해시만 기록합니다</b>
+              <ul>
+                <li>기록: 비식별 LOT ID · SHA-256 해시 · 판정 상태 · 타임스탬프</li>
+                <li>미기록: 농가 실명 · 계좌번호 · 사업자등록번호 · 거래 단가</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>온체인 해시 검증</h2><span class="muted">Explorer RPC 조회</span></div></div>
+          <div class="chain-body">
+            <p class="lock-desc">기록된 트랜잭션 서명을 넣으면 Devnet에서 Memo를 다시 읽어, 현재 데이터의 SHA-256과 일치하는지 확인합니다.</p>
+            <div class="field-row">
+              <input type="text" id="verifySig" class="mono" placeholder="트랜잭션 서명(signature)" spellcheck="false" autocomplete="off" />
+              <button class="btn btn-outline btn-sm" type="button" id="btnVerify">조회·대조</button>
+            </div>
+            <div class="result-banner" id="verifyResult" hidden></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>이번 세션 기록</h2><span class="muted" id="histCount">0건</span></div></div>
+          <div class="chain-body">
+            <ul class="hist" id="historyList"><li class="hist-empty">아직 기록된 트랜잭션이 없습니다.</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 4. 시연 가이드 ═══════════════════════════════════════ -->
+    <section class="view" id="view-guide" aria-labelledby="h-guide">
+      <div class="page-head">
+        <div>
+          <h1 id="h-guide">3분 시연 가이드</h1>
+          <p class="lede">2026-12-15 부산 BIFC TWO 22층 데모데이(14:00~17:00) 기준 180초 라이브 시연 순서입니다. 각 단계는 이 페이지의 버튼과 1:1로 대응합니다.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title"><h2>180초 시연 스크립트</h2></div></div>
+        <div class="table-wrap">
+          <table class="grid script-table">
+            <thead><tr><th>구간</th><th>시간</th><th>화면 동작</th><th>전달 메시지</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. 문제·업로드</b></td><td class="mono">0:00–0:40</td><td>① 대시보드에서 “AI 검증 실행” → 4단계 파이프라인 애니메이션</td><td>명절 성수기 현금 부족, 반품 불일치를 2분 업로드로 해결</td></tr>
+              <tr><td><b>2. 검증·보류</b></td><td class="mono">0:40–1:30</td><td>통과 2건(1,080만) / 보류 3건(967만, 47.2%) 분리 확인 → HOLD 행 클릭해 증빙 대조표</td><td>AI 추출값과 담당자 확정값 분리 저장, 과잉대출 사전 차단</td></tr>
+              <tr><td><b>3. 3중 잠금</b></td><td class="mono">1:30–2:05</td><td>② 탭에서 제3자 지갑 변경 시도 차단 → 오라클 1/3 미달로 해제 차단 → 출하량 3.4배 자동 동결 → 정상화 후 해제</td><td>당사자 둘이 짜도 자금이 움직이지 않음</td></tr>
+              <tr><td><b>4. 온체인 증빙</b></td><td class="mono">2:05–2:40</td><td>③ 탭에서 “Devnet에 해시 기록” → explorer.solana.com 트랜잭션 확인 → 해시 대조 “일치”</td><td>초저수수료·즉시 확정 온체인 증빙</td></tr>
+              <tr><td><b>5. 금융사·비전</b></td><td class="mono">2:40–3:00</td><td>한도 카드(1억 건 1,350만 원 차단) → 부산항 USDC·SPL 확장</td><td>법 시행 전 10개월 선점, 실물 기반 정산 인프라</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>예상 질문 대응</h2></div></div>
+          <div class="qa">
+            <details open><summary>“유통사 둘이 짜면 어떻게 되나?”</summary><p>3중 잠금으로 답합니다. ① 수취인은 에스크로 생성 시 고정되어 제3자 지갑으로 바꿀 수 없고, ② 국세청·공판장·계근표 중 2개 이상이 일치해야 하며, ③ 평월 3배를 넘는 출하량·단가는 AI가 자동 동결합니다. 하나라도 걸리면 대금은 산지로도 제3자에게도 풀리지 않습니다.</p></details>
+            <details><summary>“왜 온체인에 개인정보를 올리나?”</summary><p>올리지 않습니다. 온체인에는 비식별 LOT ID, SHA-256 해시, 판정 상태 코드, 타임스탬프만 기록합니다. 원본 문서와 계좌·실명은 오프체인 암호화 저장소에만 둡니다.</p></details>
+            <details><summary>“솔라나여야 하는 이유는?”</summary><p>출하 LOT 단위 소액·다빈도 정산, 서브초 확정, 건당 초저수수료, SPL·USDC 기반 수출 정산 확장. 0.0034초 검산 직후 지연 없이 증빙을 확정할 수 있습니다.</p></details>
+            <details><summary>“이 데모는 실제로 작동하나?”</summary><p>정산 5건 검증·3중 잠금 판정·SHA-256 생성은 브라우저에서 실제 계산됩니다. 온체인 기록은 Solana Devnet Memo 프로그램으로 실제 전송되며 explorer.solana.com에서 확인할 수 있습니다(Devnet은 테스트 네트워크로 실제 자산이 없습니다).</p></details>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><h2>제출·배포 메모</h2></div></div>
+          <div class="chain-body">
+            <ul class="memo-list">
+              <li><b>제출 마감</b> 2026-12-09(수) 18:00 · 온라인 예선</li>
+              <li><b>데모 링크</b> 정적 호스팅(Netlify 등)에 <code>demo/</code> 폴더 그대로 배포</li>
+              <li><b>로컬 실행</b> <code>python3 -m http.server 8080</code> → <code>localhost:8080</code></li>
+              <li><b>내장 지갑 충전</b> ③ 탭 → Faucet에서 SOL 받기 → faucet.solana.com(Devnet) → 1~2 SOL</li>
+              <li><b>파일 구성</b> index.html · css/styles.css · js/*.js · vendor/solana-web3.iife.min.js</li>
+              <li><b>네트워크</b> Solana Devnet (RPC <code>api.devnet.solana.com</code>)</li>
+            </ul>
+            <p class="hint">모든 데이터는 합성이며 고객사명은 S 영농조합법인으로 마스킹되어 있습니다. 실제 정산서 검수는 2027년 1분기 S 영농조합법인과 진행합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>좋은농장(NiceFarm) · 머니락 MoneyLock — AI 정산 검증 + Solana 온체인 증빙</span>
+      <span>시연용 합성 데이터 · 개인정보 미포함 · Solana Devnet</span>
+    </footer>
+  </main>
+</div>
+
+<!-- LOT 상세 드로어 -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="lotDrawer" aria-hidden="true" aria-label="LOT 상세">
+  <div class="drawer-head">
+    <div>
+      <span class="drawer-kicker">증빙 대조 · 한도 산출</span>
+      <h2 id="drawerTitle">—</h2>
+    </div>
+    <button class="icon-btn icon-btn-lg" type="button" id="drawerClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"><!-- JS --></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/solana-web3.iife.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sha256.js"></script>
+<script src="js/settlement.js"></script>
+<script src="js/triplelock.js"></script>
+<script src="js/solana.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
