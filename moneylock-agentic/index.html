@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MoneyLock Attestation Site — open agentic settlement attestation | NiceFarm</title>
+<meta name="description" content="Open agentic website where another agent can verify a fresh-produce shipment's settlement bundle and receive a structured verdict plus an independently verifiable Solana devnet evidence hash. Deterministic checks, on-chain attestation, bring-your-own-model agent network." />
+<meta name="robots" content="index,follow" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="MoneyLock Attestation Site — open agentic settlement attestation" />
+<meta property="og:description" content="An agent network published as data, run in the visitor's browser. Verify a produce settlement bundle, get a four-state verdict and a verifiable on-chain hash. NiceFarm (좋은농장)." />
+<meta name="theme-color" content="#0b2e21" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2e21'/%3E%3Cpath d='M16 7l6 3v6c0 4-2.6 6.8-6 9-3.4-2.2-6-5-6-9v-6z' fill='%23a8e05f'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assistant.css" />
+<link rel="stylesheet" href="styles.css" />
+<script src="vendor/solana-web3.iife.min.js" defer></script>
+<script type="module" src="js/page.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#batch">Skip to the batch</a>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="30" height="30">
+        <rect x="1" y="1" width="38" height="38" rx="11" fill="#0f3d2a" stroke="#2f6b4f"/>
+        <path d="M20 8.5l7.4 3.6v7c0 5-3.2 8.3-7.4 10.9-4.2-2.6-7.4-5.9-7.4-10.9v-7z" fill="none" stroke="#a8e05f" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M16.6 19.8l2.6 2.6 4.6-5.2" fill="none" stroke="#a8e05f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span class="brand-text"><strong>MoneyLock <em>Attestation Site</em></strong><small>NiceFarm (좋은농장) · open agentic web</small></span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#batch">Batch</a>
+    <a href="#lot">Verdict</a>
+    <a href="#attest">Attestation</a>
+    <a href="#agent">Agent network</a>
+    <a href="#assistant">Assistant</a>
+  </nav>
+  <span id="netPill" class="pill pill-off">Devnet <span id="netText">checking…</span></span>
+</header>
+
+<main>
+  <section class="hero" id="overview">
+    <div class="hero-copy">
+      <p class="eyebrow">Open Agentic Web Challenge · MVP Profile 0.3</p>
+      <h1>A settlement attestation network any agent can call.</h1>
+      <p class="lead">
+        A produce seller ships five lots. An informal stack of statements, tax invoices, bank lines,
+        weighbridge tickets and message captures has to agree before a lender can act on the receivable.
+        This site publishes that check as an <strong>agent network in JSON</strong>, runs it in your browser,
+        and anchors the result as a <strong>verifiable hash on Solana devnet</strong>.
+      </p>
+      <p class="hero-note">
+        Another agent — a lender's underwriting agent, a buyer's procurement agent, an insurer's agent —
+        can load <code>moneylock.network.json</code> by URL and call it. You choose the model and hold
+        the key; this site never pays for inference.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#attest">Anchor a lot</a>
+        <a class="btn" href="agent-manifest.json">agent-manifest.json</a>
+        <a class="btn" href="moneylock.network.json">network definition</a>
+      </div>
+    </div>
+    <div class="totals" id="totals" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="batch">
+    <header class="panel-head">
+      <div>
+        <h2>Batch <code id="batchTitle">ML-2026-11-05..08</code></h2>
+        <p class="muted">Synthetic demonstration data. Seller <strong>S Agricultural Cooperative</strong>; buyers <strong>Mart A</strong> and <strong>Online mall B</strong>. Not a real receivable.</p>
+      </div>
+      <p class="muted small" id="pageStatus">Verdicts are recomputed in your browser on every load.</p>
+    </header>
+    <div class="table-wrap">
+      <table class="batch-table">
+        <thead>
+          <tr>
+            <th scope="col">Lot</th>
+            <th scope="col">Item / buyer</th>
+            <th scope="col" class="num">Invoiced</th>
+            <th scope="col" class="num">Received</th>
+            <th scope="col">Verdict</th>
+            <th scope="col">Reason codes</th>
+          </tr>
+        </thead>
+        <tbody id="batchBody"><tr><td colspan="6" class="muted">Computing verdicts…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted small">Rule set <code>moneylock/verdict/v1</code> · price spike ≥ 1.30x · volume anomaly ≥ 2.0x · advance 50% of PASS deposits (cap 60%).</p>
+  </section>
+
+  <section class="panel" id="lot">
+    <header class="panel-head"><h2>Lot detail</h2><p class="muted small">Every figure below comes from the published batch and the fixed formula.</p></header>
+    <div id="lotDetail"><p class="muted">Select a lot.</p></div>
+  </section>
+
+  <section class="panel" id="attest">
+    <header class="panel-head">
+      <div>
+        <h2>On-chain attestation</h2>
+        <p class="muted">The canonical document is hashed with SHA-256 in this browser, then written to Solana devnet as a Memo. Anyone can recompute the hash from the same batch data and compare.</p>
+      </div>
+    </header>
+    <div class="attest-grid">
+      <div class="attest-col">
+        <h3>Canonical document hash</h3>
+        <p class="mono hash" id="hashOut">computing…</p>
+        <h3>Memo that goes on-chain</h3>
+        <p class="mono memo" id="memoOut">computing…</p>
+        <table class="mini-table" id="attestMeta"></table>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" id="btnAnchor">Anchor this lot on devnet</button>
+        </div>
+        <p class="result" id="attestResult" hidden></p>
+      </div>
+      <div class="attest-col">
+        <h3>Signer</h3>
+        <div id="walletBox" class="wallet-box"></div>
+        <div class="row-actions">
+          <button type="button" class="btn" id="btnDemoWallet">Create a devnet wallet (faucet 1 SOL)</button>
+          <button type="button" class="btn" id="btnBrowserWallet">Connect my wallet</button>
+        </div>
+        <p class="muted small" id="walletNote">A throwaway key pair is generated in this browser and kept in localStorage; it is funded from the devnet faucet. Your own Phantom or Solflare wallet (set to Devnet) can sign instead. No key or seed phrase is ever sent anywhere.</p>
+        <h3>Verify a signature</h3>
+        <div class="verify-row">
+          <input type="text" id="verifySig" placeholder="Devnet transaction signature (optional)" />
+          <button type="button" class="btn" id="btnVerify">Verify on devnet</button>
+        </div>
+        <p class="result" id="verifyResult" hidden></p>
+        <div id="attestLatest"></div>
+        <h3>Anchored in this browser</h3>
+        <ul class="history" id="historyList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="agent">
+    <header class="panel-head">
+      <div>
+        <h2>The agent network, published as data</h2>
+        <p class="muted">Four agents, one resolved JSON network, four typed site actions. Nothing about the graph lives on a server.</p>
+      </div>
+      <a class="btn" href="moneylock.network.json">Open the network definition</a>
+    </header>
+    <div class="agent-grid">
+      <article class="agent-card">
+        <h3>intake_agent</h3>
+        <p>Takes a settlement bundle (invoice totals, deposit lines, return-message captures) and returns a structured claim. AI-extracted values are stored apart from operator-confirmed values.</p>
+        <p class="tags"><span>extraction</span><span>human confirm</span></p>
+      </article>
+      <article class="agent-card">
+        <h3>reconciliation_agent</h3>
+        <p>Matches returns, shrinkage and offsets across documents and proposes deduction values with a confidence per field. Uncertain fields are flagged, never silently applied.</p>
+        <p class="tags"><span>reconciliation</span><span>confidence</span></p>
+      </article>
+      <article class="agent-card">
+        <h3>verdict_agent</h3>
+        <p>Calls the deterministic <code>compute_verdict</code> action on the confirmed figures. It may not invent or calculate money: the fixed formula returns the verdict and reason codes.</p>
+        <p class="tags"><span>fixed formula</span><span>no LLM math</span></p>
+      </article>
+      <article class="agent-card">
+        <h3>attestation_agent <em>front agent</em></h3>
+        <p>Composes the canonical JSON, hashes it, calls <code>anchor_attestation</code> after you confirm, and returns the attestation with its signature and explorer link. Also re-reads the chain.</p>
+        <p class="tags"><span>SHA-256</span><span>Solana devnet</span></p>
+      </article>
+    </div>
+    <div class="endpoint-grid">
+      <div>
+        <h3>Published artifacts</h3>
+        <ul class="endpoints" id="endpointList">
+          <li><a href="agent-manifest.json"><code>agent-manifest.json</code></a><span>Network index, router, peer policy, action list</span></li>
+          <li><a href="moneylock.network.json"><code>moneylock.network.json</code></a><span>Resolved Neuro SAN network, data only</span></li>
+          <li><a href=".well-known/nsdeploy.json"><code>.well-known/nsdeploy.json</code></a><span>Link export for callers</span></li>
+          <li><a href=".well-known/agent.json"><code>.well-known/agent.json</code></a><span>Agent card: capabilities and endpoints</span></li>
+          <li><a href="agent-mcp.json"><code>agent-mcp.json</code></a><span>MCP facade status (static bundle)</span></li>
+          <li><a href="bridge/action-bridge.html"><code>bridge/action-bridge.html</code></a><span>Action bridge other agent sites load</span></li>
+          <li><a href="api/lots.json"><code>api/lots.json</code></a><span>Machine-readable batch with verdicts and amounts</span></li>
+          <li><a href="api/summary.json"><code>api/summary.json</code></a><span>Batch totals and rule constants</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site actions</h3>
+        <table class="mini-table">
+          <tr><th><code>get_lot_state</code></th><td>read</td></tr>
+          <tr><th><code>compute_verdict</code></th><td>read · pure computation</td></tr>
+          <tr><th><code>anchor_attestation</code></th><td>irreversible · visitor confirms and signs</td></tr>
+          <tr><th><code>verify_attestation</code></th><td>read · re-reads devnet</td></tr>
+        </table>
+        <h3>Trust boundary</h3>
+        <ul class="bullets">
+          <li>The agent graph is public data; the model and the key are the visitor's.</li>
+          <li>Reads and pure computations run freely; only the on-chain write asks first.</li>
+          <li>No personal or commercial identifier goes on-chain — only a lot id, a status, an amount and a hash.</li>
+          <li>MoneyLock records, reconciles, reports and anchors. Lending decisions are the institution's.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="assistant-heading">Ask the MoneyLock network</h2>
+        <p class="muted">This is the same network an external agent would call, running in your browser on your own model key.</p>
+      </div>
+    </div>
+    <p class="assistant-note">Your messages and this page's batch data go to the model provider you choose in AI model settings below. Nothing you type is stored on this site; the page asks before anything irreversible.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The console above still works.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>MoneyLock</strong> by NiceFarm (좋은농장) · <a href="agent-manifest.json">manifest</a> · <a href="api/lots.json">data</a> · <a href="#overview">top</a></p>
+  <p class="muted small">Synthetic demonstration data only. No personal data, account numbers or real trading partner names appear on this site or on-chain. Devnet tokens have no value.</p>
+</footer>
+
+<script>
+  // Fill the batch id from the module so the heading never drifts from the data.
+  window.addEventListener("DOMContentLoaded", () => {
+    const title = document.getElementById("batchTitle");
+    if (title && window.ML?.BATCH) title.textContent = window.ML.BATCH.id;
+  });
+</script>
+</body>
+</html>

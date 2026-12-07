@@ -1,0 +1,83 @@
+{
+  "brand": "MoneyLock Attestation Site — NiceFarm",
+  "networks": [
+    {
+      "name": "moneylock_attestation",
+      "front_man": "attestation_agent",
+      "hocon": "./moneylock.network.json",
+      "description": "Verify a produce shipment's settlement bundle with a deterministic four-state verdict and anchor its evidence hash on Solana devnet.",
+      "tags": [
+        "agentified-website",
+        "attestation",
+        "supply-chain",
+        "solana"
+      ],
+      "sample_queries": [
+        "Which lots in this batch can be advanced against today, and why?",
+        "Recompute the verdict for lot S-1106-C and explain its reason codes.",
+        "Anchor lot S-1105-A's attestation to devnet and give me the explorer link.",
+        "Check whether the hash on devnet still matches the batch data for the last attestation.",
+        "What is the total exposure on the held lots?",
+        "Can you pay out a loan against these lots?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site runs its own network and page-local actions only. It is published so other agent sites can call it, not so it can call them."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "moneylock_attestation",
+    "front_man": "attestation_agent",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f3d2a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "moneylock_attestation",
+        "front_man": "attestation_agent",
+        "aliases": [
+          "moneylock_attestation",
+          "attestation_agent"
+        ],
+        "url": "moneylock_attestation"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_lot_state",
+      "compute_verdict",
+      "anchor_attestation",
+      "verify_attestation"
+    ]
+  }
+}

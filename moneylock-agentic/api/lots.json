@@ -1,0 +1,605 @@
+{
+  "schema": "moneylock/batch/v1",
+  "source": "computed by js/verdict.js at build time; the page recomputes it in the browser",
+  "ruleVersion": "moneylock/verdict/v1",
+  "batch": {
+    "id": "ML-2026-11-05..08",
+    "asOf": "2026-12-05T23:45:00+09:00",
+    "currency": "KRW",
+    "seller": "S Agricultural Cooperative",
+    "note": "Synthetic demonstration data. Not a real settlement, receivable or offer of credit."
+  },
+  "totals": {
+    "currency": "KRW",
+    "lots": 5,
+    "byVerdict": {
+      "PASS": 2,
+      "REVIEW": 1,
+      "HOLD": 1,
+      "CONFLICT": 1
+    },
+    "invoiced": 20470000,
+    "collected": 16200000,
+    "passInvoiced": 10800000,
+    "heldInvoiced": 9670000,
+    "heldShare": 0.47,
+    "advanceAmount": 5200000
+  },
+  "lots": [
+    {
+      "lot": {
+        "id": "S-1105-A",
+        "item": "Shine Muscat grapes",
+        "spec": "2 kg box, premium",
+        "buyer": "Mart A",
+        "shipped": "2026-11-05",
+        "quantityKg": 600,
+        "priorAvgVolumeKg": 600,
+        "unitContract": 8000,
+        "unitActual": 8000,
+        "invoiceNo": "2026-1105-00418271",
+        "deduction": 0,
+        "deductionNote": "No returns or shrinkage claimed",
+        "dispute": 0,
+        "offset": 100000,
+        "offsetNote": "Previous-month pallet rental offset, agreed by both sides",
+        "paid": 4700000,
+        "unsettled": 0,
+        "evidence": [
+          {
+            "doc": "Settlement statement",
+            "source": "Mart A statement PDF",
+            "state": "match",
+            "note": "Invoiced 4,800,000 · returns 0 · shrinkage 0"
+          },
+          {
+            "doc": "Tax invoice",
+            "source": "National Tax Service e-invoice",
+            "state": "match",
+            "note": "4,800,000 · approval 2026-1105-00418271"
+          },
+          {
+            "doc": "Bank deposit",
+            "source": "Cooperative bank statement",
+            "state": "match",
+            "note": "4,700,000 received (agreed 100,000 offset applied)"
+          },
+          {
+            "doc": "Weighbridge ticket and waybill",
+            "source": "Logistics weighbridge record",
+            "state": "match",
+            "note": "600 kg, matches waybill quantity"
+          }
+        ]
+      },
+      "verdict": {
+        "lotId": "S-1105-A",
+        "verdict": "PASS",
+        "reasonCodes": [
+          "ALL_RECONCILED"
+        ],
+        "reasons": [
+          {
+            "code": "ALL_RECONCILED",
+            "text": "Every document agrees and the ledger closes to the deposit received."
+          }
+        ],
+        "ruleVersion": "moneylock/verdict/v1",
+        "amounts": {
+          "currency": "KRW",
+          "contractValue": 4800000,
+          "invoiced": 4800000,
+          "deduction": 0,
+          "dispute": 0,
+          "offset": 100000,
+          "collected": 4700000,
+          "unsettled": 0,
+          "expectedDeposit": 4700000,
+          "ledgerGap": 0,
+          "exposure": 0
+        },
+        "ratios": {
+          "price": 1,
+          "volume": 1
+        },
+        "advance": {
+          "eligible": true,
+          "rate": 0.5,
+          "amount": 2350000
+        },
+        "checks": [
+          {
+            "name": "Contract value",
+            "value": "4800000 KRW"
+          },
+          {
+            "name": "Invoiced",
+            "value": "4800000 KRW"
+          },
+          {
+            "name": "Expected deposit",
+            "value": "4700000 KRW"
+          },
+          {
+            "name": "Deposit received",
+            "value": "4700000 KRW"
+          },
+          {
+            "name": "Ledger gap",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Price ratio",
+            "value": "1.00x (limit 1.30x)"
+          },
+          {
+            "name": "Volume ratio",
+            "value": "1.00x (limit 2.0x)"
+          }
+        ]
+      }
+    },
+    {
+      "lot": {
+        "id": "S-1106-B",
+        "item": "Fuji apples",
+        "spec": "10 kg box, standard",
+        "buyer": "Mart A",
+        "shipped": "2026-11-06",
+        "quantityKg": 1500,
+        "priorAvgVolumeKg": 1400,
+        "unitContract": 4000,
+        "unitActual": 4000,
+        "invoiceNo": "2026-1106-00419004",
+        "deduction": 300000,
+        "deductionNote": "5% shrinkage (75 kg) deducted, agreed in writing",
+        "dispute": 0,
+        "offset": 0,
+        "offsetNote": "",
+        "paid": 5700000,
+        "unsettled": 0,
+        "evidence": [
+          {
+            "doc": "Settlement statement",
+            "source": "Mart A statement PDF",
+            "state": "match",
+            "note": "Invoiced 6,000,000 · 300,000 shrinkage deducted"
+          },
+          {
+            "doc": "Tax invoice",
+            "source": "National Tax Service e-invoice",
+            "state": "match",
+            "note": "6,000,000 · approval 2026-1106-00419004"
+          },
+          {
+            "doc": "Bank deposit",
+            "source": "Cooperative bank statement",
+            "state": "match",
+            "note": "5,700,000 received after the shrinkage deduction"
+          },
+          {
+            "doc": "Shrinkage agreement",
+            "source": "Buyer's written confirmation",
+            "state": "match",
+            "note": "75 kg, 5% deduction confirmed by the buyer's manager"
+          }
+        ]
+      },
+      "verdict": {
+        "lotId": "S-1106-B",
+        "verdict": "PASS",
+        "reasonCodes": [
+          "ALL_RECONCILED"
+        ],
+        "reasons": [
+          {
+            "code": "ALL_RECONCILED",
+            "text": "Every document agrees and the ledger closes to the deposit received."
+          }
+        ],
+        "ruleVersion": "moneylock/verdict/v1",
+        "amounts": {
+          "currency": "KRW",
+          "contractValue": 6000000,
+          "invoiced": 6000000,
+          "deduction": 300000,
+          "dispute": 0,
+          "offset": 0,
+          "collected": 5700000,
+          "unsettled": 0,
+          "expectedDeposit": 5700000,
+          "ledgerGap": 0,
+          "exposure": 0
+        },
+        "ratios": {
+          "price": 1,
+          "volume": 1.07
+        },
+        "advance": {
+          "eligible": true,
+          "rate": 0.5,
+          "amount": 2850000
+        },
+        "checks": [
+          {
+            "name": "Contract value",
+            "value": "6000000 KRW"
+          },
+          {
+            "name": "Invoiced",
+            "value": "6000000 KRW"
+          },
+          {
+            "name": "Expected deposit",
+            "value": "5700000 KRW"
+          },
+          {
+            "name": "Deposit received",
+            "value": "5700000 KRW"
+          },
+          {
+            "name": "Ledger gap",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Price ratio",
+            "value": "1.00x (limit 1.30x)"
+          },
+          {
+            "name": "Volume ratio",
+            "value": "1.07x (limit 2.0x)"
+          }
+        ]
+      }
+    },
+    {
+      "lot": {
+        "id": "S-1106-C",
+        "item": "Jeju mandarins",
+        "spec": "5 kg box, premium",
+        "buyer": "Online mall B",
+        "shipped": "2026-11-06",
+        "quantityKg": 300,
+        "priorAvgVolumeKg": 320,
+        "unitContract": 8000,
+        "unitActual": 12500,
+        "invoiceNo": "2026-1106-00419077",
+        "deduction": 0,
+        "deductionNote": "",
+        "dispute": 500000,
+        "offset": 0,
+        "offsetNote": "",
+        "paid": 3000000,
+        "unsettled": 250000,
+        "evidence": [
+          {
+            "doc": "Settlement statement",
+            "source": "Online mall B statement PDF",
+            "state": "warn",
+            "note": "Invoiced 3,750,000 at 12,500/kg against a 8,000/kg contract price"
+          },
+          {
+            "doc": "Tax invoice",
+            "source": "National Tax Service e-invoice",
+            "state": "match",
+            "note": "3,750,000 issued"
+          },
+          {
+            "doc": "Bank deposit",
+            "source": "Cooperative bank statement",
+            "state": "warn",
+            "note": "3,000,000 received · 500,000 in dispute · 250,000 unsettled"
+          },
+          {
+            "doc": "Return request capture",
+            "source": "Buyer's return request message",
+            "state": "warn",
+            "note": "40 boxes returned for discolouration, dispute still open"
+          }
+        ]
+      },
+      "verdict": {
+        "lotId": "S-1106-C",
+        "verdict": "HOLD",
+        "reasonCodes": [
+          "PRICE_SPIKE",
+          "OPEN_DISPUTE"
+        ],
+        "reasons": [
+          {
+            "code": "PRICE_SPIKE",
+            "text": "Settled unit price is at or above the price-spike threshold against the contract price."
+          },
+          {
+            "code": "OPEN_DISPUTE",
+            "text": "An open return or quality dispute is recorded against this lot."
+          }
+        ],
+        "ruleVersion": "moneylock/verdict/v1",
+        "amounts": {
+          "currency": "KRW",
+          "contractValue": 2400000,
+          "invoiced": 3750000,
+          "deduction": 0,
+          "dispute": 500000,
+          "offset": 0,
+          "collected": 3000000,
+          "unsettled": 250000,
+          "expectedDeposit": 3000000,
+          "ledgerGap": 0,
+          "exposure": 750000
+        },
+        "ratios": {
+          "price": 1.56,
+          "volume": 0.94
+        },
+        "advance": {
+          "eligible": false,
+          "rate": null,
+          "amount": 0
+        },
+        "checks": [
+          {
+            "name": "Contract value",
+            "value": "2400000 KRW"
+          },
+          {
+            "name": "Invoiced",
+            "value": "3750000 KRW"
+          },
+          {
+            "name": "Expected deposit",
+            "value": "3000000 KRW"
+          },
+          {
+            "name": "Deposit received",
+            "value": "3000000 KRW"
+          },
+          {
+            "name": "Ledger gap",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Price ratio",
+            "value": "1.56x (limit 1.30x)"
+          },
+          {
+            "name": "Volume ratio",
+            "value": "0.94x (limit 2.0x)"
+          }
+        ]
+      }
+    },
+    {
+      "lot": {
+        "id": "S-1107-D",
+        "item": "Cabbage",
+        "spec": "8 kg box, standard",
+        "buyer": "Mart A",
+        "shipped": "2026-11-07",
+        "quantityKg": 1400,
+        "priorAvgVolumeKg": 400,
+        "unitContract": 2000,
+        "unitActual": 2000,
+        "invoiceNo": "2026-1107-00420331",
+        "deduction": 0,
+        "deductionNote": "No returns or shrinkage claimed",
+        "dispute": 0,
+        "offset": 0,
+        "offsetNote": "",
+        "paid": 2800000,
+        "unsettled": 0,
+        "evidence": [
+          {
+            "doc": "Settlement statement",
+            "source": "Mart A statement PDF",
+            "state": "match",
+            "note": "Invoiced 2,800,000 · 1,400 kg"
+          },
+          {
+            "doc": "Tax invoice",
+            "source": "National Tax Service e-invoice",
+            "state": "match",
+            "note": "2,800,000 issued"
+          },
+          {
+            "doc": "Bank deposit",
+            "source": "Cooperative bank statement",
+            "state": "match",
+            "note": "2,800,000 received in full"
+          },
+          {
+            "doc": "Shipment history",
+            "source": "MoneyLock lot history",
+            "state": "warn",
+            "note": "Prior monthly average 400 kg · this cycle 1,400 kg (3.5x)"
+          }
+        ]
+      },
+      "verdict": {
+        "lotId": "S-1107-D",
+        "verdict": "REVIEW",
+        "reasonCodes": [
+          "VOLUME_ANOMALY"
+        ],
+        "reasons": [
+          {
+            "code": "VOLUME_ANOMALY",
+            "text": "Shipped volume is at or above the anomaly threshold against this lot's own history."
+          }
+        ],
+        "ruleVersion": "moneylock/verdict/v1",
+        "amounts": {
+          "currency": "KRW",
+          "contractValue": 2800000,
+          "invoiced": 2800000,
+          "deduction": 0,
+          "dispute": 0,
+          "offset": 0,
+          "collected": 2800000,
+          "unsettled": 0,
+          "expectedDeposit": 2800000,
+          "ledgerGap": 0,
+          "exposure": 0
+        },
+        "ratios": {
+          "price": 1,
+          "volume": 3.5
+        },
+        "advance": {
+          "eligible": false,
+          "rate": null,
+          "amount": 0
+        },
+        "checks": [
+          {
+            "name": "Contract value",
+            "value": "2800000 KRW"
+          },
+          {
+            "name": "Invoiced",
+            "value": "2800000 KRW"
+          },
+          {
+            "name": "Expected deposit",
+            "value": "2800000 KRW"
+          },
+          {
+            "name": "Deposit received",
+            "value": "2800000 KRW"
+          },
+          {
+            "name": "Ledger gap",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Price ratio",
+            "value": "1.00x (limit 1.30x)"
+          },
+          {
+            "name": "Volume ratio",
+            "value": "3.50x (limit 2.0x)"
+          }
+        ]
+      }
+    },
+    {
+      "lot": {
+        "id": "S-1108-E",
+        "item": "Singo pears",
+        "spec": "15 kg box, premium",
+        "buyer": "Online mall B",
+        "shipped": "2026-11-08",
+        "quantityKg": 3120,
+        "priorAvgVolumeKg": 2950,
+        "unitContract": 1000,
+        "unitActual": 1000,
+        "invoiceNo": "2026-1108-00421750",
+        "deduction": 0,
+        "deductionNote": "",
+        "dispute": 0,
+        "offset": 0,
+        "offsetNote": "",
+        "paid": 0,
+        "unsettled": 3120000,
+        "evidence": [
+          {
+            "doc": "Settlement statement",
+            "source": "Online mall B statement PDF",
+            "state": "warn",
+            "note": "Invoiced 3,120,000 · 3,120 kg"
+          },
+          {
+            "doc": "Tax invoice",
+            "source": "National Tax Service e-invoice",
+            "state": "match",
+            "note": "3,120,000 issued 2026-11-08"
+          },
+          {
+            "doc": "Bank deposit",
+            "source": "Cooperative bank statement",
+            "state": "missing",
+            "note": "No deposit for this lot"
+          },
+          {
+            "doc": "Weighbridge ticket and waybill",
+            "source": "Logistics weighbridge record",
+            "state": "mismatch",
+            "note": "2,600 kg weighed · 520 kg short of the statement"
+          }
+        ]
+      },
+      "verdict": {
+        "lotId": "S-1108-E",
+        "verdict": "CONFLICT",
+        "reasonCodes": [
+          "EVIDENCE_MISSING",
+          "EVIDENCE_MISMATCH"
+        ],
+        "reasons": [
+          {
+            "code": "EVIDENCE_MISSING",
+            "text": "A required document is missing, so the receivable cannot be confirmed."
+          },
+          {
+            "code": "EVIDENCE_MISMATCH",
+            "text": "Two documents disagree on quantity or value, so the figures cannot be reconciled."
+          }
+        ],
+        "ruleVersion": "moneylock/verdict/v1",
+        "amounts": {
+          "currency": "KRW",
+          "contractValue": 3120000,
+          "invoiced": 3120000,
+          "deduction": 0,
+          "dispute": 0,
+          "offset": 0,
+          "collected": 0,
+          "unsettled": 3120000,
+          "expectedDeposit": 0,
+          "ledgerGap": 0,
+          "exposure": 3120000
+        },
+        "ratios": {
+          "price": 1,
+          "volume": 1.06
+        },
+        "advance": {
+          "eligible": false,
+          "rate": null,
+          "amount": 0
+        },
+        "checks": [
+          {
+            "name": "Contract value",
+            "value": "3120000 KRW"
+          },
+          {
+            "name": "Invoiced",
+            "value": "3120000 KRW"
+          },
+          {
+            "name": "Expected deposit",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Deposit received",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Ledger gap",
+            "value": "0 KRW"
+          },
+          {
+            "name": "Price ratio",
+            "value": "1.00x (limit 1.30x)"
+          },
+          {
+            "name": "Volume ratio",
+            "value": "1.06x (limit 2.0x)"
+          }
+        ]
+      }
+    }
+  ]
+}
