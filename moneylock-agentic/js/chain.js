@@ -81,7 +81,13 @@ export class Chain {
         airdrop = { requestedSol: AIRDROP_SOL, signature, balanceSol: after / Chain.web3.LAMPORTS_PER_SOL };
         lamports = after;
       } catch (error) {
-        airdrop = { requestedSol: AIRDROP_SOL, error: error?.message || String(error) };
+        const detail = error?.message || String(error);
+        airdrop = {
+          requestedSol: AIRDROP_SOL,
+          error: /410|faucet is closed/i.test(detail)
+            ? `The devnet RPC faucet is closed (solana returns 410 "The RPC faucet is closed on this cluster"). The wallet exists; fund it at https://faucet.solana.com with the address ${address} (choose 1 SOL, confirm, finish the captcha).`
+            : detail,
+        };
       }
     }
     return { address, balanceSol: lamports / Chain.web3.LAMPORTS_PER_SOL, created: !existing, airdrop };

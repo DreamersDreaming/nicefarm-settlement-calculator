@@ -11,6 +11,9 @@
 <meta property="og:description" content="An agent network published as data, run in the visitor's browser. Verify a produce settlement bundle, get a four-state verdict and a verifiable on-chain hash. NiceFarm (좋은농장)." />
 <meta name="theme-color" content="#0b2e21" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2e21'/%3E%3Cpath d='M16 7l6 3v6c0 4-2.6 6.8-6 9-3.4-2.2-6-5-6-9v-6z' fill='%23a8e05f'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" />
 <link rel="stylesheet" href="assistant.css" />
 <link rel="stylesheet" href="styles.css" />
 <script src="vendor/solana-web3.iife.min.js" defer></script>
@@ -120,10 +123,10 @@
         <h3>Signer</h3>
         <div id="walletBox" class="wallet-box"></div>
         <div class="row-actions">
-          <button type="button" class="btn" id="btnDemoWallet">Create a devnet wallet (faucet 1 SOL)</button>
+          <button type="button" class="btn" id="btnDemoWallet">Create a devnet wallet</button>
           <button type="button" class="btn" id="btnBrowserWallet">Connect my wallet</button>
         </div>
-        <p class="muted small" id="walletNote">A throwaway key pair is generated in this browser and kept in localStorage; it is funded from the devnet faucet. Your own Phantom or Solflare wallet (set to Devnet) can sign instead. No key or seed phrase is ever sent anywhere.</p>
+        <p class="muted small" id="walletNote">A throwaway key pair is generated in this browser and kept in localStorage. The devnet RPC faucet is closed, so funding is one manual step: copy the address into faucet.solana.com (1 SOL, one captcha). Your own Phantom or Solflare wallet set to Devnet can sign instead. No key or seed phrase is ever sent anywhere.</p>
         <h3>Verify a signature</h3>
         <div class="verify-row">
           <input type="text" id="verifySig" placeholder="Devnet transaction signature (optional)" />

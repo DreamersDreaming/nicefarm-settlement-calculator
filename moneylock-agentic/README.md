@@ -79,8 +79,10 @@ the assistant, open **⚙ AI model settings** and add your own provider key (Ota
 Google AI Studio and OpenAI-compatible endpoints are offered). Keys stay in your browser.
 
 To anchor, click **Create a devnet wallet** — the page generates a throwaway key pair in your
-browser, keeps it in `localStorage` and asks the devnet faucet for 1 SOL — or connect Phantom
-or Solflare set to Devnet. Devnet SOL has no value.
+browser and keeps it in `localStorage` — then copy the address into
+[faucet.solana.com](https://faucet.solana.com/) for 1 SOL. The devnet RPC faucet is closed
+(`requestAirdrop` answers 410), so that funding step is manual: one captcha. Phantom or
+Solflare set to Devnet can sign instead. Devnet SOL has no value.
 
 ## Verification
 

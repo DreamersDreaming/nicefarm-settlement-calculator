@@ -204,7 +204,7 @@ class Page {
     if (this.wallet.address) {
       return { ready: true, label: `the demo devnet wallet in this browser (${this.wallet.address.slice(0, 4)}…${this.wallet.address.slice(-4)})` };
     }
-    return { ready: true, label: "a throwaway devnet wallet this page will create for this browser, funded by the devnet faucet" };
+    return { ready: true, label: "a throwaway devnet wallet this page creates for this browser, funded with 1 SOL from faucet.solana.com in one manual step" };
   }
 
   async anchor({ lotId, expectedVersion } = {}) {
@@ -254,7 +254,13 @@ class Page {
       return { ok: true, ...this.attestation };
     } catch (error) {
       this.error = error?.message || String(error);
-      return { ok: false, reason: `The devnet write did not complete: ${this.error}` };
+      const needsSol = /no devnet SOL|fee|insufficient|3005|Attempt to debit/i.test(this.error);
+      return {
+        ok: false,
+        reason: needsSol
+          ? `The devnet write did not complete: the signer has no devnet SOL for the fee. The RPC faucet is closed on devnet, so copy the wallet address from the signer box and request 1 SOL at https://faucet.solana.com (one captcha), then anchor again.`
+          : `The devnet write did not complete: ${this.error}`,
+      };
     } finally {
       this.busy = false;
       this.render();
@@ -592,10 +598,32 @@ class Page {
     const host = el("walletBox");
     if (!host) return;
     const balance = this.wallet.balanceSol === null ? "—" : `${this.wallet.balanceSol.toFixed(3)} SOL`;
+    const funded = (this.wallet.balanceSol || 0) >= 0.005;
+    const faucet = this.wallet.address && !funded
+      ? `<div class="faucet-help">
+           <p><strong>Devnet SOL is needed for the transaction fee.</strong> The RPC faucet is closed on devnet, so the official faucet is one manual step:</p>
+           <ol>
+             <li>Copy the address below.</li>
+             <li>Open <a href="https://faucet.solana.com/" target="_blank" rel="noopener">faucet.solana.com</a>, paste it, choose 1 SOL, Confirm Airdrop and finish the captcha.</li>
+             <li>Come back and press Anchor; the balance here updates on the next attempt.</li>
+           </ol>
+         </div>`
+      : "";
     host.innerHTML = `
       <div class="wallet-row"><span class="muted">Mode</span><strong>${esc(this.wallet.mode)}</strong></div>
       <div class="wallet-row"><span class="muted">Address</span><strong class="mono">${this.wallet.address ? esc(`${this.wallet.address.slice(0, 8)}…${this.wallet.address.slice(-6)}`) : "none yet"}</strong></div>
-      <div class="wallet-row"><span class="muted">Devnet balance</span><strong>${esc(balance)}</strong></div>`;
+      <div class="wallet-row"><span class="muted">Devnet balance</span><strong>${esc(balance)}</strong></div>
+      ${this.wallet.address ? `<div class="row-actions"><button type="button" class="btn btn-small" data-copy="${esc(this.wallet.address)}">Copy address</button><a class="btn btn-small" href="https://faucet.solana.com/" target="_blank" rel="noopener">Open faucet</a>${this.wallet.address ? `<a class="btn btn-small" href="https://explorer.solana.com/address/${esc(this.wallet.address)}?cluster=devnet" target="_blank" rel="noopener">Explorer</a>` : ""}</div>` : ""}
+      ${faucet}`;
+    host.querySelector("[data-copy]")?.addEventListener("click", async (event) => {
+      const address = event.currentTarget.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(address);
+        event.currentTarget.textContent = "Copied";
+      } catch {
+        event.currentTarget.textContent = "Select the address above";
+      }
+    });
   }
 }
 
