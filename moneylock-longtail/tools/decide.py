@@ -99,6 +99,11 @@ def sha256_hex(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
+def policy_for_hash(p: dict) -> dict:
+    """Numbers as fixed strings so Python and JS hash the same bytes."""
+    return {k: (s6(v) if isinstance(v, float) else str(v)) for k, v in p.items()}
+
+
 def days_between(a: str, b: str) -> int:
     da = datetime.strptime(a, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     db = datetime.strptime(b, "%Y-%m-%d").replace(tzinfo=timezone.utc)
@@ -353,7 +358,7 @@ def decide(snapshot: dict, batch_doc: dict, policy: dict | None = None, evaluate
     record = {
         "schema": "moneylock.longtail.record/1",
         "policy_version": p["version"],
-        "policy_sha256": sha256_hex(canonical(p)),
+        "policy_sha256": sha256_hex(canonical(policy_for_hash(p))),
         "snapshot_id": snapshot["snapshot_id"],
         "snapshot_payload_sha256": snapshot["payload_sha256"],
         "batch_id": batch_doc["batch"]["id"],
