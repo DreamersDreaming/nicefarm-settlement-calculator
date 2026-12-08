@@ -101,7 +101,7 @@ def sha256_hex(s: str) -> str:
 
 def policy_for_hash(p: dict) -> dict:
     """Numbers as fixed strings so Python and JS hash the same bytes."""
-    return {k: (s6(v) if isinstance(v, float) else str(v)) for k, v in p.items()}
+    return {k: (v if isinstance(v, str) else s6(float(v))) for k, v in p.items()}
 
 
 def days_between(a: str, b: str) -> int:

@@ -939,7 +939,7 @@
   "record": {
     "schema": "moneylock.longtail.record/1",
     "policy_version": "1.0.0",
-    "policy_sha256": "ab7b634b5836938f7462bf5ac57e7113be5507f51857cfb76e0dab9eb7ec1580",
+    "policy_sha256": "099c33a3e8a2dde91a05f0e9c091ed1fd49838b806e004d73d5a07d8410a0824",
     "snapshot_id": "lt-20261208T142232Z",
     "snapshot_payload_sha256": "72944e03f2d345766e2007fc9be83196ba37d6d34366eac2e56faf21f5907e86",
     "batch_id": "LT-2026-11",
@@ -1274,6 +1274,6 @@
       }
     ]
   },
-  "record_sha256": "affdca2f1f033f16ea1717cf2d1e013c6b1271a31a43f52bdf21689d3f069cbd",
-  "anchor_memo": "MONEYLOCK/LT1|BATCH=LT-2026-11|POL=1.0.0|DEC=CONFLICT|ADV=642225|LOTS=6|H=affdca2f1f033f16ea1717cf2d1e013c6b1271a31a43f52bdf21689d3f069cbd"
+  "record_sha256": "9ab6ded20b834bfd09d47f549fc93cd58cef070c2fbd4ecd4955fce75b26533e",
+  "anchor_memo": "MONEYLOCK/LT1|BATCH=LT-2026-11|POL=1.0.0|DEC=CONFLICT|ADV=642225|LOTS=6|H=9ab6ded20b834bfd09d47f549fc93cd58cef070c2fbd4ecd4955fce75b26533e"
 }

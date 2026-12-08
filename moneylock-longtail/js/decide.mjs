@@ -82,7 +82,7 @@ function policyForHash(p) {
   const out = {};
   for (const k of Object.keys(p).sort()) {
     const v = p[k];
-    out[k] = typeof v === "number" ? (Number.isInteger(v) ? String(v) : s6(v)) : String(v);
+    out[k] = typeof v === "number" ? s6(v) : String(v);
   }
   return out;
 }
