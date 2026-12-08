@@ -1,0 +1,1279 @@
+{
+  "schema": "moneylock.longtail.decisions/1",
+  "policy": {
+    "version": "1.0.0",
+    "pool_usdc": 50000.0,
+    "advance_rate_pass": 0.5,
+    "advance_rate_watch": 0.45,
+    "max_advance_rate": 0.6,
+    "peg_warn": 0.003,
+    "peg_fail": 0.01,
+    "onchain_gap_warn": 0.003,
+    "onchain_gap_fail": 0.01,
+    "fx_gap_warn": 0.005,
+    "fx_gap_fail": 0.015,
+    "fresh_sec_ok": 900,
+    "fresh_sec_warn": 21600,
+    "tenor_days_ok": 30,
+    "tenor_days_warn": 45,
+    "lot_cap_of_pool": 0.25,
+    "buyer_cap_of_pool": 0.4,
+    "sol_vol_warn": 0.9,
+    "hist_peg_warn": 0.005
+  },
+  "snapshot_ref": {
+    "snapshot_id": "lt-20261208T142232Z",
+    "generated_at": "2026-12-08T14:22:32Z",
+    "payload_sha256": "72944e03f2d345766e2007fc9be83196ba37d6d34366eac2e56faf21f5907e86",
+    "base_url": "https://pro-api.coingecko.com/api/v3"
+  },
+  "prices": {
+    "usd_krw": 1319.968268,
+    "usdc_usd": 0.999865,
+    "usdc_krw": 1319.79,
+    "usdt_usd": 0.999718,
+    "sol_usd": 59.72,
+    "sol_krw": 78830.0,
+    "spot_last_updated_at": 1796739742,
+    "onchain_usdc_usd": 1.002446
+  },
+  "sol_vol_30d_annualized": 0.970605,
+  "evaluated_at": "2026-12-08T14:22:32Z",
+  "snapshot_age_sec": 0,
+  "batch": {
+    "id": "LT-2026-11",
+    "label": "November 2026 fresh-produce settlement batch",
+    "note": "Synthetic batch. Every counterparty is anonymised; no real shipment, amount or account is represented.",
+    "currency": "KRW",
+    "as_of": "2026-11-20"
+  },
+  "book_decision": "CONFLICT",
+  "totals": {
+    "book_krw": "24550000",
+    "book_usd": "18598.93",
+    "approved_usdc": "6422.25",
+    "approved_krw": "8477166.22",
+    "blocked_krw": "16072834",
+    "declined_krw": "6870000",
+    "pool_usdc": "50000.00",
+    "pool_utilisation": "0.128445",
+    "lots": "6",
+    "counts": {
+      "PASS": 2,
+      "REVIEW": 2,
+      "HOLD": 1,
+      "CONFLICT": 1
+    }
+  },
+  "lots": [
+    {
+      "index": 0,
+      "id": "LT-2411-A",
+      "crop": "Shine Muscat 2 kg",
+      "grade": "Premium",
+      "buyer": "Mart A",
+      "shipped": "2026-11-05",
+      "due": "2026-12-05",
+      "tenor_days": 30,
+      "invoice_krw": 4800000,
+      "verified_krw": 4700000,
+      "settlement": {
+        "verdict": "PASS",
+        "reason": "All four documents agree; pallet-rental offset reconciled"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "match"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "match"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "match"
+        },
+        {
+          "name": "Weighbridge ticket",
+          "state": "match"
+        }
+      ],
+      "decision": "PASS",
+      "advance_rate": "0.500000",
+      "verified_usd": "3560.69",
+      "advance_usdc": "1780.59",
+      "advance_usd": "1780.35",
+      "advance_krw": "2350322.30",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "ok",
+          "value": "PASS",
+          "limit": "PASS required for an advance",
+          "detail": "All four documents agree; pallet-rental offset reconciled",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999712",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-05, the day this lot shipped",
+          "source": [
+            "hist-2026-11-05"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "ok",
+          "value": "30d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-05, buyer due 2026-12-05",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "ok",
+          "value": "1780.59 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "Within the facility caps",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "index": 1,
+      "id": "LT-2411-B",
+      "crop": "Apple (Fuji) 10 kg",
+      "grade": "Grade A",
+      "buyer": "Mart A",
+      "shipped": "2026-11-06",
+      "due": "2026-12-06",
+      "tenor_days": 30,
+      "invoice_krw": 6000000,
+      "verified_krw": 5700000,
+      "settlement": {
+        "verdict": "PASS",
+        "reason": "5% shrinkage deduction agreed in writing"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "match"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "match"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "match"
+        },
+        {
+          "name": "Shrinkage agreement",
+          "state": "match"
+        }
+      ],
+      "decision": "PASS",
+      "advance_rate": "0.500000",
+      "verified_usd": "4318.29",
+      "advance_usdc": "2159.44",
+      "advance_usd": "2159.15",
+      "advance_krw": "2850392.28",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "ok",
+          "value": "PASS",
+          "limit": "PASS required for an advance",
+          "detail": "5% shrinkage deduction agreed in writing",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999507",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-06, the day this lot shipped",
+          "source": [
+            "hist-2026-11-06"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "ok",
+          "value": "30d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-06, buyer due 2026-12-06",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "ok",
+          "value": "2159.44 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "Within the facility caps",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "index": 2,
+      "id": "LT-2411-C",
+      "crop": "Tangerine 5 kg",
+      "grade": "Premium",
+      "buyer": "Online mall B",
+      "shipped": "2026-11-06",
+      "due": "2026-12-06",
+      "tenor_days": 30,
+      "invoice_krw": 3750000,
+      "verified_krw": 3750000,
+      "settlement": {
+        "verdict": "HOLD",
+        "reason": "Settled unit price is 1.56x the contract price"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "mismatch"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "match"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "missing"
+        },
+        {
+          "name": "Weighbridge ticket",
+          "state": "match"
+        }
+      ],
+      "decision": "HOLD",
+      "advance_rate": "0.000000",
+      "verified_usd": "2840.98",
+      "advance_usdc": "0.00",
+      "advance_usd": "0.00",
+      "advance_krw": "0.00",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "hold",
+          "value": "HOLD",
+          "limit": "PASS required for an advance",
+          "detail": "Settled unit price is 1.56x the contract price",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999507",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-06, the day this lot shipped",
+          "source": [
+            "hist-2026-11-06"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "ok",
+          "value": "30d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-06, buyer due 2026-12-06",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "warn",
+          "value": "0.00 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "No advance: the lot was declined",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": [
+        "Settlement reconciliation: Settled unit price is 1.56x the contract price",
+        "Facility exposure: No advance: the lot was declined"
+      ]
+    },
+    {
+      "index": 3,
+      "id": "LT-2411-D",
+      "crop": "Strawberry 500 g",
+      "grade": "Premium",
+      "buyer": "Mart A",
+      "shipped": "2026-11-12",
+      "due": "2026-12-12",
+      "tenor_days": 30,
+      "invoice_krw": 2800000,
+      "verified_krw": 2800000,
+      "settlement": {
+        "verdict": "REVIEW",
+        "reason": "Shipped volume is 2.3x this lot's own history"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "match"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "match"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "match"
+        },
+        {
+          "name": "Weighbridge ticket",
+          "state": "warn"
+        }
+      ],
+      "decision": "REVIEW",
+      "advance_rate": "0.450000",
+      "verified_usd": "2121.26",
+      "advance_usdc": "954.70",
+      "advance_usd": "954.57",
+      "advance_krw": "1260173.71",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "warn",
+          "value": "REVIEW",
+          "limit": "PASS required for an advance",
+          "detail": "Shipped volume is 2.3x this lot's own history",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999585",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-12, the day this lot shipped",
+          "source": [
+            "hist-2026-11-12"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "ok",
+          "value": "30d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-12, buyer due 2026-12-12",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "ok",
+          "value": "954.70 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "Within the facility caps",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": [
+        "Settlement reconciliation: Shipped volume is 2.3x this lot's own history"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "LT-2411-E",
+      "crop": "Sweet potato 10 kg",
+      "grade": "Grade A",
+      "buyer": "S Agricultural Cooperative",
+      "shipped": "2026-11-20",
+      "due": "2027-01-05",
+      "tenor_days": 46,
+      "invoice_krw": 3120000,
+      "verified_krw": 3120000,
+      "settlement": {
+        "verdict": "CONFLICT",
+        "reason": "Tax invoice and settlement statement differ by KRW 120,000"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "mismatch"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "mismatch"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "missing"
+        },
+        {
+          "name": "Weighbridge ticket",
+          "state": "match"
+        }
+      ],
+      "decision": "CONFLICT",
+      "advance_rate": "0.000000",
+      "verified_usd": "2363.69",
+      "advance_usdc": "0.00",
+      "advance_usd": "0.00",
+      "advance_krw": "0.00",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "conflict",
+          "value": "CONFLICT",
+          "limit": "PASS required for an advance",
+          "detail": "Tax invoice and settlement statement differ by KRW 120,000",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999589",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-20, the day this lot shipped",
+          "source": [
+            "hist-2026-11-20"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "hold",
+          "value": "46d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-20, buyer due 2027-01-05",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "warn",
+          "value": "0.00 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "No advance: the lot was declined",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": [
+        "Settlement reconciliation: Tax invoice and settlement statement differ by KRW 120,000",
+        "Financing tenor: Shipped 2026-11-20, buyer due 2027-01-05",
+        "Facility exposure: No advance: the lot was declined"
+      ]
+    },
+    {
+      "index": 5,
+      "id": "LT-2411-F",
+      "crop": "Pear 7.5 kg",
+      "grade": "Grade A",
+      "buyer": "Online mall B",
+      "shipped": "2026-11-20",
+      "due": "2026-12-31",
+      "tenor_days": 41,
+      "invoice_krw": 4480000,
+      "verified_krw": 4480000,
+      "settlement": {
+        "verdict": "PASS",
+        "reason": "All four documents agree"
+      },
+      "docs": [
+        {
+          "name": "Settlement statement",
+          "state": "match"
+        },
+        {
+          "name": "Tax invoice",
+          "state": "match"
+        },
+        {
+          "name": "Bank receipt",
+          "state": "match"
+        },
+        {
+          "name": "Weighbridge ticket",
+          "state": "match"
+        }
+      ],
+      "decision": "REVIEW",
+      "advance_rate": "0.450000",
+      "verified_usd": "3394.02",
+      "advance_usdc": "1527.52",
+      "advance_usd": "1527.31",
+      "advance_krw": "2016277.93",
+      "checks": [
+        {
+          "id": "settlement",
+          "label": "Settlement reconciliation",
+          "status": "ok",
+          "value": "PASS",
+          "limit": "PASS required for an advance",
+          "detail": "All four documents agree",
+          "source": [
+            "moneylock-settlement"
+          ]
+        },
+        {
+          "id": "fx_basis",
+          "label": "USD/KRW cross-check",
+          "status": "ok",
+          "value": "gap 0.000000",
+          "limit": "warn >0.50% · hold >1.50%",
+          "detail": "BTC-table rate 1319.968268 KRW/USD vs USDC-implied 1319.968196 KRW/USD",
+          "source": [
+            "fx",
+            "spot"
+          ]
+        },
+        {
+          "id": "usdc_peg",
+          "label": "USDC peg (oracle)",
+          "status": "ok",
+          "value": "dev 0.000135",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "USDC trades at 0.999865 USD",
+          "source": [
+            "spot"
+          ]
+        },
+        {
+          "id": "onchain_basis",
+          "label": "USDC off-chain vs Solana DEX",
+          "status": "ok",
+          "value": "gap 0.002581",
+          "limit": "warn >0.30% · conflict >1.00%",
+          "detail": "Solana token price 1.002446 USD against oracle 0.999865 USD",
+          "source": [
+            "onchain"
+          ]
+        },
+        {
+          "id": "snapshot_age",
+          "label": "Snapshot age at evaluation",
+          "status": "ok",
+          "value": "0s",
+          "limit": "warn >900s · hold >21600s",
+          "detail": "A stale snapshot cannot be anchored as current",
+          "source": [
+            "snapshot"
+          ]
+        },
+        {
+          "id": "sol_volatility",
+          "label": "SOL volatility (collateral context)",
+          "status": "info",
+          "value": "0.970605",
+          "limit": "haircut trigger >0.900000 annualised",
+          "detail": "Context only: no lot here is SOL-secured. Above the trigger a SOL-secured lot takes a haircut.",
+          "source": [
+            "sol-range"
+          ]
+        },
+        {
+          "id": "historical_peg",
+          "label": "USDC peg on shipment date",
+          "status": "ok",
+          "value": "0.999589",
+          "limit": "warn if |price-1| >0.50%",
+          "detail": "USDC close on 2026-11-20, the day this lot shipped",
+          "source": [
+            "hist-2026-11-20"
+          ]
+        },
+        {
+          "id": "tenor",
+          "label": "Financing tenor",
+          "status": "warn",
+          "value": "41d",
+          "limit": "warn >30d · hold >45d",
+          "detail": "Shipped 2026-11-20, buyer due 2026-12-31",
+          "source": [
+            "policy"
+          ]
+        },
+        {
+          "id": "exposure",
+          "label": "Facility exposure",
+          "status": "ok",
+          "value": "1527.52 USDC",
+          "limit": "lot ≤12500.00 · buyer ≤20000.00 USDC",
+          "detail": "Within the facility caps",
+          "source": [
+            "policy"
+          ]
+        }
+      ],
+      "reasons": [
+        "Financing tenor: Shipped 2026-11-20, buyer due 2026-12-31"
+      ]
+    }
+  ],
+  "record": {
+    "schema": "moneylock.longtail.record/1",
+    "policy_version": "1.0.0",
+    "policy_sha256": "700e627fca6ac5114daa47efdbe2b4134bc6bd2ef3c74e8617819313cfc50efc",
+    "snapshot_id": "lt-20261208T142232Z",
+    "snapshot_payload_sha256": "72944e03f2d345766e2007fc9be83196ba37d6d34366eac2e56faf21f5907e86",
+    "batch_id": "LT-2026-11",
+    "evaluated_at": "2026-12-08T14:22:32Z",
+    "book_decision": "CONFLICT",
+    "totals": {
+      "book_krw": "24550000",
+      "book_usd": "18598.93",
+      "approved_usdc": "6422.25",
+      "approved_krw": "8477166.22",
+      "blocked_krw": "16072834",
+      "declined_krw": "6870000"
+    },
+    "lots": [
+      {
+        "id": "LT-2411-A",
+        "decision": "PASS",
+        "verified_krw": "4700000",
+        "advance_usdc": "1780.59",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "ok",
+            "value": "PASS"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999712"
+          },
+          {
+            "id": "tenor",
+            "status": "ok",
+            "value": "30d"
+          },
+          {
+            "id": "exposure",
+            "status": "ok",
+            "value": "1780.59 USDC"
+          }
+        ]
+      },
+      {
+        "id": "LT-2411-B",
+        "decision": "PASS",
+        "verified_krw": "5700000",
+        "advance_usdc": "2159.44",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "ok",
+            "value": "PASS"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999507"
+          },
+          {
+            "id": "tenor",
+            "status": "ok",
+            "value": "30d"
+          },
+          {
+            "id": "exposure",
+            "status": "ok",
+            "value": "2159.44 USDC"
+          }
+        ]
+      },
+      {
+        "id": "LT-2411-C",
+        "decision": "HOLD",
+        "verified_krw": "3750000",
+        "advance_usdc": "0.00",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "hold",
+            "value": "HOLD"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999507"
+          },
+          {
+            "id": "tenor",
+            "status": "ok",
+            "value": "30d"
+          },
+          {
+            "id": "exposure",
+            "status": "warn",
+            "value": "0.00 USDC"
+          }
+        ]
+      },
+      {
+        "id": "LT-2411-D",
+        "decision": "REVIEW",
+        "verified_krw": "2800000",
+        "advance_usdc": "954.70",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "warn",
+            "value": "REVIEW"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999585"
+          },
+          {
+            "id": "tenor",
+            "status": "ok",
+            "value": "30d"
+          },
+          {
+            "id": "exposure",
+            "status": "ok",
+            "value": "954.70 USDC"
+          }
+        ]
+      },
+      {
+        "id": "LT-2411-E",
+        "decision": "CONFLICT",
+        "verified_krw": "3120000",
+        "advance_usdc": "0.00",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "conflict",
+            "value": "CONFLICT"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999589"
+          },
+          {
+            "id": "tenor",
+            "status": "hold",
+            "value": "46d"
+          },
+          {
+            "id": "exposure",
+            "status": "warn",
+            "value": "0.00 USDC"
+          }
+        ]
+      },
+      {
+        "id": "LT-2411-F",
+        "decision": "REVIEW",
+        "verified_krw": "4480000",
+        "advance_usdc": "1527.52",
+        "checks": [
+          {
+            "id": "settlement",
+            "status": "ok",
+            "value": "PASS"
+          },
+          {
+            "id": "fx_basis",
+            "status": "ok",
+            "value": "gap 0.000000"
+          },
+          {
+            "id": "usdc_peg",
+            "status": "ok",
+            "value": "dev 0.000135"
+          },
+          {
+            "id": "onchain_basis",
+            "status": "ok",
+            "value": "gap 0.002581"
+          },
+          {
+            "id": "snapshot_age",
+            "status": "ok",
+            "value": "0s"
+          },
+          {
+            "id": "sol_volatility",
+            "status": "info",
+            "value": "0.970605"
+          },
+          {
+            "id": "historical_peg",
+            "status": "ok",
+            "value": "0.999589"
+          },
+          {
+            "id": "tenor",
+            "status": "warn",
+            "value": "41d"
+          },
+          {
+            "id": "exposure",
+            "status": "ok",
+            "value": "1527.52 USDC"
+          }
+        ]
+      }
+    ]
+  },
+  "record_sha256": "f0cec1521a24fd4510e77d0ec501adf968bc7cfbabcb1249763fb831ef0a7267",
+  "anchor_memo": "MONEYLOCK/LT1|BATCH=LT-2026-11|POL=1.0.0|DEC=CONFLICT|ADV=642225|LOTS=6|H=f0cec1521a24fd4510e77d0ec501adf968bc7cfbabcb1249763fb831ef0a7267"
+}

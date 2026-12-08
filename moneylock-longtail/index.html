@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MoneyLock Long Tail — USDC settlement oracle for fresh-produce receivables | NiceFarm</title>
+<meta name="description" content="MoneyLock verifies a fresh-produce settlement batch, prices every receivable in USDC with the CoinGecko API, decides PASS / REVIEW / HOLD / CONFLICT against a written risk policy, and anchors the record on Solana so a funder can check it without trusting the site." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="MoneyLock Long Tail — USDC settlement oracle" />
+<meta property="og:description" content="Verified agri receivables priced in USDC with CoinGecko, decided by a written policy, anchored on Solana devnet. Long Tail hackathon · Trading & Financial Markets." />
+<meta name="theme-color" content="#06120d" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306120d'/%3E%3Cpath d='M16 6l7 3.4v6.4c0 4.6-3 7.7-7 10.2-4-2.5-7-5.6-7-10.2V9.4z' fill='none' stroke='%23a6f24b' stroke-width='2'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#book">Skip to the batch</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="30" height="30">
+          <rect x="1" y="1" width="38" height="38" rx="11" fill="#0d2a1d" stroke="#28503a"/>
+          <path d="M20 8.5l7.4 3.6v7c0 5-3.2 8.3-7.4 10.9-4.2-2.6-7.4-5.9-7.4-10.9v-7z" fill="none" stroke="#a6f24b" stroke-width="2"/>
+          <path d="M16.6 19.8l2.6 2.6 4.6-5.2" fill="none" stroke="#a6f24b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text"><strong>MoneyLock</strong><em>Long Tail</em><small>NiceFarm</small></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#basis">Price basis</a>
+      <a href="#book">Batch</a>
+      <a href="#policy">Policy</a>
+      <a href="#anchor">Anchor</a>
+      <a href="#api">API</a>
+    </nav>
+    <div class="topbar-badges">
+      <span class="chip chip-net" title="Attestations are written to Solana devnet">solana · devnet</span>
+      <span class="chip chip-ok" id="selftestChip" title="Browser engine vs published record">self-test …</span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ── hero ─────────────────────────────────────────────────────── -->
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">Long Tail · Trading &amp; Financial Markets</p>
+      <h1>A settlement you can lend against.</h1>
+      <p class="lead">
+        A fresh-produce cooperative is owed <b>KRW 24,550,000</b> across six lots. A USDC lender will pay
+        part of it today — if the paperwork holds and the price basis can be checked later.
+        MoneyLock reconciles the documents, prices every lot in USDC with the CoinGecko API,
+        runs a written risk policy, and writes the decision to Solana so nobody has to trust this page.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="runBtn" type="button">Run the agent</button>
+        <a class="btn btn-ghost" href="#anchor">Inspect the record</a>
+        <a class="btn btn-quiet" href="api/decisions.json" target="_blank" rel="noopener">decisions.json ↗</a>
+      </div>
+      <ul class="hero-facts">
+        <li><b>CoinGecko</b> spot, onchain (Solana) and historical prices drive the valuation</li>
+        <li><b>Solana</b> wallet signature + Memo attestation, verifiable from the chain</li>
+        <li><b>No invented numbers</b> — every figure in the decision links to its source</li>
+      </ul>
+    </div>
+    <div class="hero-card" aria-label="Book summary">
+      <div class="hc-head"><span>Book</span><b id="hcBatch">LT-2026-11</b></div>
+      <div class="hc-row"><span>Verified receivable</span><b id="hcKrw">—</b></div>
+      <div class="hc-row"><span>In USD at the snapshot</span><b id="hcUsd">—</b></div>
+      <div class="hc-row hc-big"><span>Advance approved</span><b id="hcUsdc">—</b></div>
+      <div class="hc-row"><span>Declined by policy</span><b id="hcDeclined" class="neg">—</b></div>
+      <div class="hc-bar"><i id="hcBar"></i></div>
+      <div class="hc-foot"><span id="hcCounts">—</span><span id="hcAge">—</span></div>
+    </div>
+  </section>
+
+  <!-- ── price basis ──────────────────────────────────────────────── -->
+  <section class="wrap section" id="basis">
+    <div class="section-head">
+      <h2>The price basis, cited</h2>
+      <p>Each value below was fetched from the CoinGecko API at build time, hashed, and committed. The page reads the committed snapshot — no key ships with it.</p>
+    </div>
+    <div class="basis-grid" id="basisGrid"></div>
+    <p class="attrib">
+      Price data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+      · snapshot <code id="snapId">—</code> · <span id="snapAt">—</span>
+      · <a href="api/oracle-snapshot.json" target="_blank" rel="noopener">oracle-snapshot.json ↗</a>
+      · <button class="linkish" id="liveBtn" type="button">refresh live with your own key</button>
+    </p>
+    <div class="live-panel" id="livePanel" hidden>
+      <p><b>Live refresh.</b> Paste your own CoinGecko API key to re-price the book in this browser. The key stays in this tab's memory, is never written to disk, and is never sent anywhere except <code>pro-api.coingecko.com</code>.</p>
+      <div class="live-row">
+        <input id="liveKey" type="password" placeholder="x-cg-pro-api-key (yours)" autocomplete="off" spellcheck="false" />
+        <button class="btn btn-primary" id="liveGo" type="button">Fetch live prices</button>
+        <button class="btn btn-quiet" id="liveReset" type="button">Back to snapshot</button>
+      </div>
+      <p class="live-note" id="liveNote"></p>
+    </div>
+  </section>
+
+  <!-- ── agent run ────────────────────────────────────────────────── -->
+  <section class="wrap section" id="run">
+    <div class="section-head">
+      <h2>What the agent does, in order</h2>
+      <p>Five steps, no model in the money path. The policy is arithmetic; the agent is what runs it, checks the data against itself, and refuses when the basis is stale.</p>
+    </div>
+    <div class="run-grid">
+      <ol class="run-steps" id="runSteps"></ol>
+      <div class="run-out">
+        <div class="ro-head">Decision record</div>
+        <pre class="ro-json" id="runJson">—</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── batch ────────────────────────────────────────────────────── -->
+  <section class="wrap section" id="book">
+    <div class="section-head">
+      <h2>Six lots, six decisions</h2>
+      <p>Two lots clear, one needs a human, two are declined and one carries an unreconciled invoice. Click a lot for every check behind its number.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="table-wrap">
+      <table class="lots" id="lotsTable">
+        <thead>
+          <tr>
+            <th>Lot</th><th>Crop · buyer</th><th>Shipped → due</th>
+            <th class="num">Verified KRW</th><th class="num">USD basis</th>
+            <th>Decision</th><th class="num">Advance USDC</th><th aria-hidden="true"></th>
+          </tr>
+        </thead>
+        <tbody id="lotsBody"></tbody>
+        <tfoot id="lotsFoot"></tfoot>
+      </table>
+    </div>
+    <p class="table-note">Amounts are synthetic. Counterparties are anonymised (<i>Mart A</i>, <i>Online mall B</i>, <i>S Agricultural Cooperative</i>). Nothing here is a real shipment or account.</p>
+  </section>
+
+  <!-- ── policy ───────────────────────────────────────────────────── -->
+  <section class="wrap section" id="policy">
+    <div class="section-head">
+      <h2>The policy is the product</h2>
+      <p>Move a limit and the whole book re-decides in front of you. Same data, same arithmetic — a different written rule. The policy hash changes with it, which is why every attestation names its version.</p>
+    </div>
+    <div class="policy-grid">
+      <div class="policy-controls" id="policyControls"></div>
+      <div class="policy-side">
+        <div class="ps-card">
+          <div class="ps-head">Outcome under this policy</div>
+          <div class="ps-row"><span>Book decision</span><b id="polDecision">—</b></div>
+          <div class="ps-row"><span>Advance approved</span><b id="polUsdc">—</b></div>
+          <div class="ps-row"><span>Declined KRW</span><b id="polDeclined">—</b></div>
+          <div class="ps-row"><span>Policy hash</span><code id="polHash">—</code></div>
+          <p class="ps-note" id="polNote"></p>
+        </div>
+        <div class="ps-card">
+          <div class="ps-head">Scenarios</div>
+          <div class="scenario-row" id="scenarios"></div>
+          <p class="ps-note">These are what-if runs over the committed snapshot, not predictions. A depeg or a stale basis is exactly when the agent is supposed to stop.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── anchor ───────────────────────────────────────────────────── -->
+  <section class="wrap section" id="anchor">
+    <div class="section-head">
+      <h2>Anchor it on Solana</h2>
+      <p>The record is canonicalised to one string, hashed with SHA-256, and written into a devnet Memo transaction that the wallet holder signs. A funder reads the memo back and compares the hash — no server, no account, no trust in this page.</p>
+    </div>
+    <div class="anchor-grid">
+      <div class="anchor-card">
+        <div class="ac-head">Record</div>
+        <dl class="ac-list">
+          <dt>SHA-256</dt><dd><code id="recHash">—</code></dd>
+          <dt>Policy</dt><dd id="recPolicy">—</dd>
+          <dt>Evaluated at</dt><dd id="recAt">—</dd>
+          <dt>Memo</dt><dd><code class="memo" id="recMemo">—</code></dd>
+        </dl>
+        <div class="ac-actions">
+          <button class="btn btn-primary" id="connectBtn" type="button">Connect a Solana wallet</button>
+          <button class="btn btn-ghost" id="anchorBtn" type="button" disabled>Anchor on devnet</button>
+        </div>
+        <p class="ac-wallet" id="walletLine">No wallet connected.</p>
+        <p class="ac-note">Devnet only. A devnet fee is paid in test SOL that has no value — get some from <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p>
+      </div>
+      <div class="anchor-card">
+        <div class="ac-head">Verify a record</div>
+        <dl class="ac-list">
+          <dt>Transaction</dt><dd><input id="verifySig" class="ac-input" placeholder="paste a devnet signature" spellcheck="false" /></dd>
+        </dl>
+        <div class="ac-actions">
+          <button class="btn btn-ghost" id="verifyBtn" type="button">Read the memo back</button>
+          <button class="btn btn-quiet" id="latestBtn" type="button">Read chain state</button>
+        </div>
+        <div class="ac-result" id="verifyOut">Nothing read yet.</div>
+        <dl class="ac-list chain-list">
+          <dt>USDC mint (Solana)</dt><dd><code>EPjFWdd5…TDt1v</code> · <span id="mintState">not read</span></dd>
+          <dt>Latest slot</dt><dd id="slotState">not read</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── api ──────────────────────────────────────────────────────── -->
+  <section class="wrap section" id="api">
+    <div class="section-head">
+      <h2>Machine-readable, and re-checkable</h2>
+      <p>The same decision another agent needs is published as JSON, and the repository ships the checker that recomputes it offline.</p>
+    </div>
+    <div class="api-grid">
+      <div class="api-card">
+        <div class="ac-head">Published artifacts</div>
+        <ul class="api-list">
+          <li><a href="api/decisions.json" target="_blank" rel="noopener">decisions.json</a><span>book, lots, every check, record + hash</span></li>
+          <li><a href="api/oracle-snapshot.json" target="_blank" rel="noopener">oracle-snapshot.json</a><span>CoinGecko values, fetch time, response hashes</span></li>
+          <li><a href="api/agent-tool.json" target="_blank" rel="noopener">agent-tool.json</a><span>tool schema so another agent can call this</span></li>
+        </ul>
+      </div>
+      <div class="api-card">
+        <div class="ac-head">Check it yourself</div>
+        <pre class="code">$ python3 sdk/verify.py
+<span class="code-dim">✓ snapshot payload sha256  72944e03f2d34576…</span>
+<span class="code-dim">✓ record sha256           f0cec1521a24fd45…</span>
+<span class="code-dim">  LT-2411-A  PASS      1780.59 USDC</span>
+<span class="code-dim">  …</span>
+OK 6 lots · policy 1.0.0</pre>
+        <p class="api-note">Re-runs the policy over the committed snapshot, compares the record hash, every lot decision and the totals. No network, no key. This page runs the same check in the browser on load.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── story ────────────────────────────────────────────────────── -->
+  <section class="wrap section" id="story">
+    <div class="section-head">
+      <h2>Why this, why Solana</h2>
+    </div>
+    <div class="story-grid">
+      <article>
+        <h3>The problem</h3>
+        <p>Fresh-produce shipments in Korea settle against a loose stack: a statement, a tax invoice, a bank line, a weighbridge ticket, and a chat screenshot for the shrinkage agreement. A lender cannot advance against that stack without someone reconciling it — and the amount it is willing to advance depends on a second, crypto-side question: what is the receivable worth in USDC, at which price, and how stale may that price be before the advance has to stop?</p>
+      </article>
+      <article>
+        <h3>What CoinGecko is doing here</h3>
+        <p>Three different Coingecko surfaces are load-bearing: <b>spot</b> (<code>/simple/price</code>) for the USDC peg and the SOL price, <b>onchain</b> (<code>/onchain/simple/networks/solana/token_price</code>) for the same USDC mint priced on Solana DEX pools, and <b>historical</b> (<code>/coins/usdc-coin/history</code>) for the peg on each lot's shipment date. Two of them disagreeing by more than the policy allows is itself a reason to stop.</p>
+      </article>
+      <article>
+        <h3>What Solana is doing here</h3>
+        <p>The funder is a USDC holder on Solana, so the receivable is priced in the unit they actually pay in. The record is signed and stored on devnet through the Memo program: the wallet holder signs, anyone reads it back, and the hash is compared to the JSON this page publishes. The chain holds a lot id, a decision, an amount and a hash — no name, no account, no counterparty.</p>
+      </article>
+      <article>
+        <h3>What this build is not</h3>
+        <p>It is not a lending product, not an escrow, and it moves no funds. It is the part a lender would need before moving any: a decision, its reasons, and a price basis that can be re-checked after the fact. The batch is synthetic by design — the interesting claim is that the number is auditable, not that the crops are real.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <b>MoneyLock Long Tail</b> · NiceFarm
+      <p>Built for the Coingecko × Superteam “Long Tail” hackathon, 1–15 December 2026. This module is new work; it sits next to — and does not modify — the earlier MoneyLock demo and agentic site in this repository.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+      <a href="https://docs.coingecko.com/docs/attribution-guide" target="_blank" rel="noopener">Attribution</a>
+      <a href="README.md">README</a>
+      <a href="../">Repository index</a>
+    </div>
+  </div>
+</footer>
+
+<!-- lot drawer -->
+<div class="drawer-scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Lot detail">
+  <div class="drawer-head">
+    <div><span class="dh-id" id="dwId">—</span><span class="dh-sub" id="dwSub">—</span></div>
+    <button class="drawer-close" id="dwClose" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body" id="dwBody"></div>
+</aside>
+
+<script src="vendor/solana-web3.iife.min.js"></script>
+<script type="module" src="js/ui.mjs"></script>
+</body>
+</html>
