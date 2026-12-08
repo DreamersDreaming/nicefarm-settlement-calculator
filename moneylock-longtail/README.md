@@ -18,6 +18,8 @@ Memo transaction. Every figure in a decision carries the CoinGecko endpoint it c
 > `S Agricultural Cooperative`). No real shipment, account or person is represented, and the
 > build moves no funds.
 
+![MoneyLock Long Tail: the book summary and the cited price basis](docs/shot-0-hero.png)
+
 | | |
 |---|---|
 | ![Book and price basis](docs/shot-1-book.png) | ![Lot checks](docs/shot-2-drawer.png) |
