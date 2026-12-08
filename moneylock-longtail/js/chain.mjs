@@ -2,7 +2,8 @@
    Devnet only. The window global `solanaWeb3` comes from vendor/solana-web3.iife.min.js. */
 
 const MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
-const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"; // mainnet mint the price refers to
+const USDC_MINT_DEVNET = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"; // Circle USDC on devnet
 const RPC = "https://api.devnet.solana.com";
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -112,24 +113,31 @@ export async function readMemo(signature) {
   };
 }
 
-/* Two onchain reads that need no wallet: the USDC mint itself and the chain clock. */
+/* Onchain reads that need no wallet: chain clock, and the two USDC mints —
+   the devnet mint a devnet transfer would use, and the mainnet mint the
+   Coingecko onchain price refers to (which on devnet is not an SPL mint). */
 export async function readChainState() {
   const w3 = window.solanaWeb3;
   const conn = connection();
-  const [slot, mint] = await Promise.all([
-    conn.getSlot("confirmed"),
-    conn.getParsedAccountInfo(new w3.PublicKey(USDC_MINT), "confirmed").catch(() => null),
-  ]);
-  const info = mint?.value?.data?.parsed?.info || null;
-  return {
-    slot,
-    mint: info
-      ? {
-          decimals: info.decimals,
-          supply: info.supply,
-          owner: info.owner,
-          mintAuthority: info.mintAuthority,
-        }
-      : null,
+  const read = async (address) => {
+    try {
+      const res = await conn.getParsedAccountInfo(new w3.PublicKey(address), "confirmed");
+      const value = res?.value;
+      if (!value) return null;
+      const parsed = value.data?.parsed;
+      return {
+        owner: value.owner?.toString?.() || String(value.owner),
+        type: parsed?.type || null,
+        info: parsed?.info || null,
+      };
+    } catch (e) {
+      return null;
+    }
   };
+  const [slot, devnet, mainnet] = await Promise.all([
+    conn.getSlot("confirmed"),
+    read(USDC_MINT_DEVNET),
+    read(USDC_MINT),
+  ]);
+  return { slot, devnet, mainnet };
 }

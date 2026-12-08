@@ -537,10 +537,20 @@ async function onChainState() {
   out.textContent = "Reading devnet…";
   try {
     const s = await chain.readChainState();
+    const d = s.devnet?.info;
     $("slotState").textContent = int(s.slot);
-    $("mintState").textContent = s.mint ? `${s.mint.decimals} decimals · supply ${int(s.mint.supply)}` : "not readable";
+    $("mintState").textContent = d
+      ? `${d.decimals} decimals · supply ${int(d.supply)} base units`
+      : "not readable";
+    $("mintState2").textContent =
+      s.mainnet?.type === "mint"
+        ? `${s.mainnet.info.decimals} decimals`
+        : `not an SPL mint on devnet (account owner ${s.mainnet?.owner || "unknown"})`;
     out.className = "ac-result ok";
-    out.textContent = `devnet slot ${s.slot}\nUSDC mint owner ${s.mint?.owner || "?"}\nUSDC supply ${s.mint ? int(s.mint.supply) : "?"} (base units)`;
+    out.textContent =
+      `devnet slot ${int(s.slot)}\n` +
+      `devnet USDC mint 4zMMC9sr… — ${d ? d.decimals + " decimals, supply " + int(d.supply) : "unreadable"}\n` +
+      `priced mint EPjFWdd5… — ${s.mainnet?.type === "mint" ? "SPL mint" : "not an SPL mint on this cluster; the Coingecko onchain price for it is mainnet data"}`;
   } catch (err) {
     out.className = "ac-result bad";
     out.textContent = "Read failed: " + (err.message || err);

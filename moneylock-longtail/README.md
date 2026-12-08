@@ -105,7 +105,7 @@ LT-2411-F  REVIEW    1527.52 USDC   Tenor 41d: inside the hold line, past the qu
 ```
 
 Book: `CONFLICT` (one lot carries an unreconciled invoice) · **6,422.25 USDC approved** ·
-KRW 6,870,000 declined outright · record `f0cec152…`
+KRW 6,870,000 declined outright · record `9ab6ded2…`
 
 ### Policy v1.0.0
 
@@ -133,7 +133,7 @@ per-lot decisions with each check's value, and the totals. Changing any input ch
 so a published attestation always names exactly what it attests.
 
 ```
-MONEYLOCK/LT1|BATCH=LT-2026-11|POL=1.0.0|DEC=CONFLICT|ADV=642225|LOTS=6|H=f0cec1521a24fd45…
+MONEYLOCK/LT1|BATCH=LT-2026-11|POL=1.0.0|DEC=CONFLICT|ADV=642225|LOTS=6|H=9ab6ded20b834bfd…
 ```
 
 `sdk/verify.py` recomputes the record from the committed snapshot and fails loudly if any byte moved.
