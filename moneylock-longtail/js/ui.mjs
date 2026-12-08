@@ -4,6 +4,7 @@
    own CoinGecko key, and anchor the record on Solana devnet. */
 
 import { decide, POLICY, s2, s6, canonical, sha256 } from "./decide.mjs";
+import { sha256Hex } from "./sha256.mjs";
 import * as chain from "./chain.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -596,8 +597,9 @@ async function onLive() {
         Number(onchain.json.data.attributes.token_prices["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"]) * 1e6 + 0.5
       ) / 1e6,
     };
+    const fresh = { spot: spot, fx: fx, onchain: onchain };
     snap.sources = snap.sources.map((s) =>
-      s.id === "spot" || s.id === "fx" || s.id === "onchain" ? { ...s, fetched_at: iso } : s
+      fresh[s.id] ? { ...s, fetched_at: iso, status: 200, sha256: sha256Hex(fresh[s.id].text), bytes: fresh[s.id].text.length } : s
     );
     const payload = { ...snap };
     delete payload.payload_sha256;
