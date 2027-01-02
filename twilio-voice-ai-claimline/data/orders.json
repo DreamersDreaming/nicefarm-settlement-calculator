@@ -1,0 +1,95 @@
+{
+  "desk": {
+    "name": "NiceFarm Settlement Desk",
+    "agent": "Sori",
+    "currency": "KRW",
+    "weight_tolerance_rate": 0.015,
+    "auto_approve_limit_krw": 150000
+  },
+  "orders": [
+    {
+      "order_id": "NF-1042",
+      "buyer": "Hana Fresh Market",
+      "crop": "Strawberry",
+      "grade": "Special",
+      "grade_prices_krw_per_kg": {"Special": 16000, "A": 13600, "B": 11200},
+      "delivered_kg": 240,
+      "boxes": 60,
+      "kg_per_box": 4,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-28",
+      "settlement_date": "2027-01-06",
+      "status": "scheduled"
+    },
+    {
+      "order_id": "NF-1045",
+      "buyer": "Mirae Green Grocers",
+      "crop": "Spinach",
+      "grade": "Special",
+      "grade_prices_krw_per_kg": {"Special": 3000, "A": 2400, "B": 1800},
+      "delivered_kg": 120,
+      "boxes": 240,
+      "kg_per_box": 0.5,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-29",
+      "settlement_date": "2027-01-08",
+      "status": "scheduled"
+    },
+    {
+      "order_id": "NF-1049",
+      "buyer": "Daelim Fruit & Veg",
+      "crop": "Apple",
+      "grade": "A",
+      "grade_prices_krw_per_kg": {"Special": 4100, "A": 3500, "B": 2800},
+      "delivered_kg": 300,
+      "boxes": 30,
+      "kg_per_box": 10,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-29",
+      "settlement_date": "2027-01-07",
+      "status": "scheduled"
+    },
+    {
+      "order_id": "NF-1051",
+      "buyer": "Hana Fresh Market",
+      "crop": "Shine Muscat",
+      "grade": "Special",
+      "grade_prices_krw_per_kg": {"Special": 12000, "A": 10200, "B": 8400},
+      "delivered_kg": 100,
+      "boxes": 20,
+      "kg_per_box": 5,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-30",
+      "settlement_date": "2027-01-12",
+      "status": "scheduled"
+    },
+    {
+      "order_id": "NF-1053",
+      "buyer": "Mirae Green Grocers",
+      "crop": "Cherry Tomato",
+      "grade": "A",
+      "grade_prices_krw_per_kg": {"Special": 5900, "A": 5000, "B": 4000},
+      "delivered_kg": 180,
+      "boxes": 60,
+      "kg_per_box": 3,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-27",
+      "settlement_date": "2027-01-09",
+      "status": "scheduled"
+    },
+    {
+      "order_id": "NF-1039",
+      "buyer": "Daelim Fruit & Veg",
+      "crop": "Strawberry",
+      "grade": "Special",
+      "grade_prices_krw_per_kg": {"Special": 15500, "A": 13200, "B": 10900},
+      "delivered_kg": 200,
+      "boxes": 50,
+      "kg_per_box": 4,
+      "fee_rate": 0.08,
+      "delivered_on": "2026-12-20",
+      "settlement_date": "2026-12-26",
+      "status": "paid"
+    }
+  ]
+}

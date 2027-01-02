@@ -1,0 +1,76 @@
+{
+  "schema": "moneylock/summary/v1",
+  "batchId": "ML-2026-11-05..08",
+  "asOf": "2026-12-05T23:45:00+09:00",
+  "ruleVersion": "moneylock/verdict/v1",
+  "totals": {
+    "currency": "KRW",
+    "lots": 5,
+    "byVerdict": {
+      "PASS": 2,
+      "REVIEW": 1,
+      "HOLD": 1,
+      "CONFLICT": 1
+    },
+    "invoiced": 20470000,
+    "collected": 16200000,
+    "passInvoiced": 10800000,
+    "heldInvoiced": 9670000,
+    "heldShare": 0.47,
+    "advanceAmount": 5200000
+  },
+  "verdicts": [
+    {
+      "lotId": "S-1105-A",
+      "verdict": "PASS",
+      "reasonCodes": [
+        "ALL_RECONCILED"
+      ],
+      "invoiced": 4800000,
+      "collected": 4700000,
+      "advanceAmount": 2350000
+    },
+    {
+      "lotId": "S-1106-B",
+      "verdict": "PASS",
+      "reasonCodes": [
+        "ALL_RECONCILED"
+      ],
+      "invoiced": 6000000,
+      "collected": 5700000,
+      "advanceAmount": 2850000
+    },
+    {
+      "lotId": "S-1106-C",
+      "verdict": "HOLD",
+      "reasonCodes": [
+        "PRICE_SPIKE",
+        "OPEN_DISPUTE"
+      ],
+      "invoiced": 3750000,
+      "collected": 3000000,
+      "advanceAmount": 0
+    },
+    {
+      "lotId": "S-1107-D",
+      "verdict": "REVIEW",
+      "reasonCodes": [
+        "VOLUME_ANOMALY"
+      ],
+      "invoiced": 2800000,
+      "collected": 2800000,
+      "advanceAmount": 0
+    },
+    {
+      "lotId": "S-1108-E",
+      "verdict": "CONFLICT",
+      "reasonCodes": [
+        "EVIDENCE_MISSING",
+        "EVIDENCE_MISMATCH"
+      ],
+      "invoiced": 3120000,
+      "collected": 0,
+      "advanceAmount": 0
+    }
+  ]
+}

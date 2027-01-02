@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimLine — NiceFarm Voice Claim Desk | Twilio Voice AI Hackathon</title>
+<meta name="description" content="ClaimLine is a voice AI agent for NiceFarm's produce settlement desk. It recalculates a delivery claim from the order ledger, applies desk policy and files a ticket on the call — built on Twilio Conversation Relay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d2e'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f4c95d' font-family='Georgia'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">S</span>
+    <span class="brand-name">ClaimLine</span>
+    <span class="brand-sub">NiceFarm Voice Claim Desk</span>
+  </div>
+  <div class="badges">
+    <span class="badge">Twilio Voice AI Hackathon · Track 1</span>
+    <span class="badge badge-live"><span class="dot"></span> live in-browser engine</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">After-hours settlement desk, answered</p>
+    <h1>Voice claims that are verified <em>before</em> they’re filed.</h1>
+    <p class="lede">Sori answers NiceFarm’s produce settlement line, recalculates a claim against the order ledger, applies desk policy, and files a ticket — or escalates it — before the caller hangs up. Every number comes from code, never from a language model.</p>
+    <div class="hero-stats" aria-label="Desk policy">
+      <div class="stat"><strong>₩150,000</strong><span>auto-approval limit</span></div>
+      <div class="stat"><strong>1.5%</strong><span>weighing tolerance</span></div>
+      <div class="stat"><strong>8%</strong><span>consignment commission</span></div>
+      <div class="stat"><strong>0</strong><span>amounts invented by an LLM</span></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <!-- ---------------------------------------------------------------- call panel -->
+    <div class="call-card" aria-label="Live call">
+      <div class="call-head">
+        <div class="avatar" aria-hidden="true">S</div>
+        <div class="call-id">
+          <div class="agent-name">Sori <span class="sep">·</span> NiceFarm Settlement Desk</div>
+          <div class="call-status" id="callStatus">Ready — start a call, or play a demo call below.</div>
+        </div>
+        <div class="call-timer" id="callTimer">00:00</div>
+      </div>
+
+      <div class="transcript" id="transcript" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <p><strong>Try it:</strong> type a sentence, tap <em>Speak</em> (Chrome / Edge), or press one of the demo calls. Turn sound on to hear Sori.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn btn-primary" type="button">▶ Start call</button>
+        <button id="btnSpeak" class="btn btn-mic" type="button" disabled title="Browser speech recognition (Chrome / Edge)">🎤 Speak</button>
+        <button id="btnEnd" class="btn btn-ghost" type="button" disabled>■ End</button>
+        <label class="voice-toggle"><input type="checkbox" id="chkVoice" checked> 🔊 Voice</label>
+      </div>
+
+      <form id="sayForm" class="say-form" autocomplete="off">
+        <input id="sayInput" type="text" placeholder="Type what you would say to Sori…" aria-label="Caller utterance" disabled>
+        <button id="btnSend" class="btn btn-send" type="submit" disabled>Send</button>
+      </form>
+
+      <div class="keypad-row">
+        <span class="keypad-label">Keypad (DTMF)</span>
+        <div class="keypad" id="keypad" role="group" aria-label="DTMF keypad">
+          <button type="button" data-key="1" disabled>1</button>
+          <button type="button" data-key="2" disabled>2</button>
+          <button type="button" data-key="3" disabled>3</button>
+          <button type="button" data-key="4" disabled>4</button>
+          <button type="button" data-key="5" disabled>5</button>
+          <button type="button" data-key="6" disabled>6</button>
+          <button type="button" data-key="7" disabled>7</button>
+          <button type="button" data-key="8" disabled>8</button>
+          <button type="button" data-key="9" disabled>9</button>
+          <button type="button" data-key="*" disabled>*</button>
+          <button type="button" data-key="0" disabled>0</button>
+          <button type="button" data-key="#" disabled>#</button>
+        </div>
+        <span class="keypad-hint" id="keypadHint">Press 1 for a claim · 2 for settlement status · then the 4 order digits.</span>
+      </div>
+
+      <div class="scenario-block">
+        <div class="scenario-label">Demo calls <span class="muted">(the same golden scenarios as the test-suite)</span></div>
+        <div class="scenario-row" id="scenarioRow"></div>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- side panels -->
+    <aside class="side">
+      <div class="panel" id="ticketPanel">
+        <div class="panel-head">
+          <h2>Live claim ticket</h2>
+          <span class="pill" id="ticketStatePill">no order</span>
+        </div>
+        <div id="orderCard" class="order-card muted">No order on the line yet. Try “Claim on NF-1042 — 6 kilos short.”</div>
+        <div id="calcCard" class="calc-card" hidden></div>
+        <div id="ticketCard" class="ticket-card" hidden></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Tool trace</h2>
+          <span class="pill pill-soft" id="brainPill">deterministic NLU</span>
+        </div>
+        <ol id="traceList" class="trace-list">
+          <li class="muted">nlu → lookup_order → compute_claim → policy_check → file_ticket</li>
+        </ol>
+      </div>
+
+      <div class="panel arch-panel">
+        <div class="panel-head"><h2>How it runs on Twilio</h2></div>
+        <ol class="arch-flow">
+          <li><b>Caller dials</b> the Twilio number</li>
+          <li><code>POST /twiml</code> → <code>&lt;Connect&gt;&lt;ConversationRelay url="wss://…/ws"&gt;</code></li>
+          <li><code>WS /ws</code> → <code>setup</code> · <code>prompt</code> · <code>dtmf</code> · <code>interrupt</code></li>
+          <li><b>ClaimLine engine</b> → streamed <code>text</code> tokens → Twilio TTS</li>
+        </ol>
+        <p class="fine">This page runs the identical dialogue engine in your browser (JavaScript). Phone calls run the same engine server-side (<code>claimline/</code>, Python) behind Twilio Conversation Relay — <code>POST /twiml</code>, <code>WS /ws</code>, <code>POST /conversation-relay-callback</code>. No audio leaves this page; voice uses your browser’s speech API.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="notes">
+    <h2>What makes Sori a claim desk, not a chatbot</h2>
+    <div class="notes-grid">
+      <div class="note">
+        <h3>It verifies before it files</h3>
+        <p>Short weight is checked against a 1.5% weighing tolerance; grade claims against the crop’s grade price table; damage against kg per box. The caller hears the arithmetic before saying yes.</p>
+      </div>
+      <div class="note">
+        <h3>It knows its authority</h3>
+        <p>Up to ₩150,000 Sori files an approved claim on the call. Above that — or on an already-paid settlement — it opens a senior / accounts review ticket with a one-business-day callback promise.</p>
+      </div>
+      <div class="note">
+        <h3>It handles a real conversation</h3>
+        <p>Barge-in corrections (“actually it’s short weight, 8 kilos”), DTMF keypad entry, repeat &amp; explain, unclear speech, caller silence, and food-safety escalation all have defined paths.</p>
+      </div>
+      <div class="note">
+        <h3>It is honest by construction</h3>
+        <p>The deterministic NLU and ledger math are the default. An optional LLM adapter may only propose intent &amp; slots; amounts are always computed by the ledger and validated against a whitelist.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>MIT License · <strong>NiceFarm</strong> · built for the Twilio Voice AI Hackathon (Track 1)</span>
+  <span class="foot-links">
+    <a href="https://github.com/DreamersDreaming/nicefarm-settlement-calculator/tree/main/twilio-voice-ai-claimline">Source on GitHub</a>
+    <span class="sep">·</span>
+    <a href="https://github.com/DreamersDreaming/nicefarm-settlement-calculator/blob/main/twilio-voice-ai-claimline/ARCHITECTURE.md">Architecture</a>
+  </span>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

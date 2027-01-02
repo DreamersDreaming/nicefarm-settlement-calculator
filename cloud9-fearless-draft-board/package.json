@@ -1,0 +1,12 @@
+{
+  "name": "cloud9-fearless-draft-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular League of Legends draft organizer with Fearless Draft (Global Ban) rules — Cloud9 x JetBrains Sky's The Limit Hackathon 2026, Category 2.",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  }
+}

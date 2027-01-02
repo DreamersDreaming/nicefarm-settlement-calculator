@@ -1,0 +1,54 @@
+{
+  "name": "MoneyLock Attestation Site",
+  "description": "Open agentic website published by NiceFarm (좋은농장). An external agent can verify a fresh-produce shipment's settlement bundle and receive a deterministic four-state verdict plus an independently verifiable SHA-256 evidence hash anchored on Solana devnet.",
+  "url": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/",
+  "provider": {
+    "organization": "NiceFarm (좋은농장)",
+    "url": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/"
+  },
+  "version": "1.0.0",
+  "protocols": [
+    "agentic-web-mvp-profile/0.3",
+    "nsdeploy-link/v1",
+    "nsdeploy-agent-mcp/v1"
+  ],
+  "manifest": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/agent-manifest.json",
+  "network": {
+    "name": "moneylock_attestation",
+    "front_agent": "attestation_agent",
+    "definition": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/moneylock.network.json",
+    "link_export": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/.well-known/nsdeploy.json"
+  },
+  "capabilities": [
+    {
+      "name": "get_lot_state",
+      "effect": "read",
+      "description": "Read the published settlement batch, each lot's evidence set, verdict, amounts and the rule constants."
+    },
+    {
+      "name": "compute_verdict",
+      "effect": "read",
+      "description": "Recompute one lot's verdict with the fixed formula; pure computation, no state change."
+    },
+    {
+      "name": "anchor_attestation",
+      "effect": "irreversible",
+      "description": "Write the lot's canonical document hash to Solana devnet as a Memo transaction. Requires the visitor's confirmation and a devnet signature on the page.",
+      "availability": "local-only"
+    },
+    {
+      "name": "verify_attestation",
+      "effect": "read",
+      "description": "Re-read a MoneyLock Memo from Solana devnet and compare it with the hash of the current batch data."
+    }
+  ],
+  "data": {
+    "batch": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/api/lots.json",
+    "summary": "https://dreamersdreaming.github.io/nicefarm-settlement-calculator/moneylock-agentic/api/summary.json"
+  },
+  "limits": [
+    "Synthetic demonstration data only; nothing here is a receivable or an offer of credit.",
+    "MoneyLock records, reconciles, reports and anchors. Lending decisions belong to institutions.",
+    "An attestation proves a hash was written by a devnet key at a slot. It is not an identity check or a payment."
+  ]
+}

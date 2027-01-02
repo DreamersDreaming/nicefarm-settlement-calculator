@@ -1,0 +1,163 @@
+{
+  "schema": "moneylock.longtail.oracle/1",
+  "snapshot_id": "lt-20261208T142232Z",
+  "generated_at": "2026-12-08T14:22:32Z",
+  "network": "solana",
+  "base_url": "https://pro-api.coingecko.com/api/v3",
+  "plan": "Coingecko API · Analyst (Long Tail hackathon key, expires 2026-12-31)",
+  "attribution": {
+    "text": "Price data by CoinGecko API",
+    "url": "https://www.coingecko.com/en/api",
+    "guide": "https://docs.coingecko.com/docs/attribution-guide"
+  },
+  "key_policy": "The API key is read from COINGECKO_API_KEY and is never stored here. Re-request any path below with your own key and compare sha256_body.",
+  "prices": {
+    "usd_krw": 1319.968268,
+    "usdc_usd": 0.999865,
+    "usdc_krw": 1319.79,
+    "usdt_usd": 0.999718,
+    "sol_usd": 59.72,
+    "sol_krw": 78830.0,
+    "spot_last_updated_at": 1796739742,
+    "onchain_usdc_usd": 1.002446
+  },
+  "history": {
+    "2026-11-05": {
+      "usdc_usd": 0.999712,
+      "source": "hist-2026-11-05"
+    },
+    "2026-11-06": {
+      "usdc_usd": 0.999507,
+      "source": "hist-2026-11-06"
+    },
+    "2026-11-12": {
+      "usdc_usd": 0.999585,
+      "source": "hist-2026-11-12"
+    },
+    "2026-11-20": {
+      "usdc_usd": 0.999589,
+      "source": "hist-2026-11-20"
+    }
+  },
+  "sol_vol_30d_annualized": 0.970605,
+  "sol_vol_window_days": 30,
+  "sources": [
+    {
+      "id": "fx",
+      "endpoint": "/exchange_rates",
+      "use": "USD/KRW reference",
+      "path": "/exchange_rates",
+      "query": {},
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:30Z",
+      "elapsed_ms": 127,
+      "sha256": "7e8971c70bb316368505142c9b38a2c326e6313414f90c164d5460075decce66",
+      "bytes": 7630
+    },
+    {
+      "id": "spot",
+      "endpoint": "/simple/price",
+      "use": "USDC peg, USD/KRW cross-check, SOL price",
+      "path": "/simple/price",
+      "query": {
+        "ids": "usd-coin,tether,solana",
+        "vs_currencies": "usd,krw",
+        "include_last_updated_at": "true"
+      },
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:30Z",
+      "elapsed_ms": 148,
+      "sha256": "e9e7145fc4b7bce5f5441e43e97e637aeaa187101367197426cbd901a6b78721",
+      "bytes": 204
+    },
+    {
+      "id": "onchain",
+      "endpoint": "/onchain/simple/networks/solana/token_price/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "use": "USDC price on Solana DEX pools, compared with the off-chain oracle",
+      "path": "/onchain/simple/networks/solana/token_price/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "query": {},
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:31Z",
+      "elapsed_ms": 165,
+      "sha256": "93525b4c1bbc6f0088fe9ccfb042efa3c22917c15dd8c20e3cc55bc33563adcf",
+      "bytes": 195
+    },
+    {
+      "id": "hist-2026-11-05",
+      "endpoint": "/coins/usd-coin/history",
+      "query": {
+        "date": "05-11-2026",
+        "localization": "false"
+      },
+      "use": "USDC price on 2026-11-05 (lot shipment date)",
+      "path": "/coins/usd-coin/history",
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:31Z",
+      "elapsed_ms": 317,
+      "sha256": "3862ec9e790b40c75990bd62e722ba2d6fca9041ae941e5be1a933aa07bc20cb",
+      "bytes": 4944
+    },
+    {
+      "id": "hist-2026-11-06",
+      "endpoint": "/coins/usd-coin/history",
+      "query": {
+        "date": "06-11-2026",
+        "localization": "false"
+      },
+      "use": "USDC price on 2026-11-06 (lot shipment date)",
+      "path": "/coins/usd-coin/history",
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:31Z",
+      "elapsed_ms": 175,
+      "sha256": "405117bff4c924db2a7766d9c1169775a60c9b1829e6c0210754f946dfb7ec66",
+      "bytes": 4945
+    },
+    {
+      "id": "hist-2026-11-12",
+      "endpoint": "/coins/usd-coin/history",
+      "query": {
+        "date": "12-11-2026",
+        "localization": "false"
+      },
+      "use": "USDC price on 2026-11-12 (lot shipment date)",
+      "path": "/coins/usd-coin/history",
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:31Z",
+      "elapsed_ms": 199,
+      "sha256": "af38bd96f3a3c1a5a683ae1523fd02d439dcc5d558df1d60a7c7faf3d8638c3a",
+      "bytes": 4948
+    },
+    {
+      "id": "hist-2026-11-20",
+      "endpoint": "/coins/usd-coin/history",
+      "query": {
+        "date": "20-11-2026",
+        "localization": "false"
+      },
+      "use": "USDC price on 2026-11-20 (lot shipment date)",
+      "path": "/coins/usd-coin/history",
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:31Z",
+      "elapsed_ms": 187,
+      "sha256": "f0d90403b63bd0f627ce2885807b814ea3421d67e1659a3b33c3caac74b0d09c",
+      "bytes": 4937
+    },
+    {
+      "id": "sol-range",
+      "endpoint": "/coins/solana/market_chart/range",
+      "query": {
+        "vs_currency": "usd",
+        "from": 1794147751,
+        "to": 1796739751
+      },
+      "use": "SOL realised volatility, 30d window, annualised",
+      "path": "/coins/solana/market_chart/range",
+      "status": 200,
+      "fetched_at": "2026-12-08T14:22:32Z",
+      "elapsed_ms": 171,
+      "sha256": "1a3b1a773bbf57c56a9268015184c46b4f6975f7fe63701c8d7edb6ee5e0956d",
+      "bytes": 73704
+    }
+  ],
+  "payload_sha256": "72944e03f2d345766e2007fc9be83196ba37d6d34366eac2e56faf21f5907e86"
+}

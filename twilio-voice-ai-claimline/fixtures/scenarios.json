@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "note": "Golden call scripts. The identical engine must pass these in Python (server) and JavaScript (browser demo). Every asserted number is computed in code, never by a language model.",
+  "scenarios": [
+    {
+      "id": "short-weight-auto-approve",
+      "chip": "Short weight",
+      "title": "Short weight — auto-approved claim",
+      "blurb": "6 kg missing on NF-1042 → 96,000 won credit, filed on the call.",
+      "turns": [
+        {"say": "Hi, I'm calling about a short delivery on order NF-1042."},
+        {"say": "We received 6 kilos less than invoiced."},
+        {"say": "Yes, please file it."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "short_weight", "order_id": "NF-1042", "status": "approved", "adjustment_krw": 96000, "revised_payout_krw": 3436800, "reference": "CLM-0001"},
+        "turn_states": ["need_quantity", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["NF-1042", "How many kilos short"], ["96,000 won", "3,436,800", "2.5 percent"], ["Filed", "CLM-0001", "96,000 won", "January 6, 2027"]]
+      }
+    },
+    {
+      "id": "short-weight-within-tolerance",
+      "chip": "Within tolerance",
+      "title": "Short weight inside scale tolerance — no credit",
+      "blurb": "3 kg on 240 kg is 1.25% — inside the 1.5% weighing tolerance.",
+      "turns": [
+        {"say": "Order NF-1042 has a weight problem."},
+        {"say": "3 kilos."},
+        {"say": "Okay, thanks. Bye."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "within_tolerance",
+        "ticket": null,
+        "turn_states": ["need_quantity", "open", "ended"],
+        "turn_intents": ["claim", "claim", "goodbye"],
+        "must_say": [["How many kilos short"], ["1.25 percent", "tolerance", "no credit"], ["Thanks for calling NiceFarm"]]
+      }
+    },
+    {
+      "id": "short-weight-senior-review",
+      "chip": "Above approval limit",
+      "title": "Short weight above the approval limit — senior review",
+      "blurb": "12 kg missing on NF-1042 → 192,000 won, above the 150,000 won auto-approval limit.",
+      "turns": [
+        {"say": "I need to file a claim for NF-1042."},
+        {"say": "We're short 12 kilos."},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "pending_review",
+        "ticket": {"type": "short_weight", "order_id": "NF-1042", "status": "pending_review", "adjustment_krw": 192000, "revised_payout_krw": 3340800, "reference": "CLM-0001"},
+        "turn_states": ["need_claim_type", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["What happened"], ["192,000 won", "150,000 won", "senior review", "3,340,800"], ["Filed for senior review", "CLM-0001", "one business day"]]
+      }
+    },
+    {
+      "id": "grade-mismatch-full",
+      "chip": "Grade mismatch",
+      "title": "Grade mismatch on the full order — auto-approved",
+      "blurb": "NF-1045 delivered as Grade A instead of Special → 72,000 won credit.",
+      "turns": [
+        {"say": "I have a grade issue with order NF-1045."},
+        {"say": "It arrived as grade A."},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "grade_mismatch", "order_id": "NF-1045", "status": "approved", "adjustment_krw": 72000, "revised_payout_krw": 259200, "reference": "CLM-0001"},
+        "turn_states": ["need_grade", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["What grade", "A or B", "Special"], ["600 won per kilo less", "full 120 kilos", "72,000 won", "259,200"], ["Filed", "CLM-0001", "72,000 won", "January 8, 2027"]]
+      }
+    },
+    {
+      "id": "grade-mismatch-partial",
+      "chip": "Grade mismatch, 40 kg",
+      "title": "Grade mismatch on 40 kg only — auto-approved",
+      "blurb": "Only 40 kg of NF-1045 arrived as Grade A → 24,000 won credit.",
+      "turns": [
+        {"say": "Claim on NF-1045 — the grade is wrong on 40 kilos."},
+        {"say": "Grade A."},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "grade_mismatch", "order_id": "NF-1045", "status": "approved", "adjustment_krw": 24000, "revised_payout_krw": 307200, "reference": "CLM-0001"},
+        "turn_states": ["need_grade", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["What grade", "40 kilos"], ["40 kilos affected", "24,000 won", "307,200"], ["Filed", "CLM-0001", "24,000 won"]]
+      }
+    },
+    {
+      "id": "damaged-boxes-auto",
+      "chip": "Damaged boxes",
+      "title": "Damaged boxes — auto-approved claim",
+      "blurb": "3 boxes of apples crushed on NF-1049 → 30 kg → 105,000 won credit.",
+      "turns": [
+        {"say": "Three boxes of apples were crushed on NF-1049."},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "damaged", "order_id": "NF-1049", "status": "approved", "adjustment_krw": 105000, "revised_payout_krw": 861000, "reference": "CLM-0001"},
+        "turn_states": ["need_confirm", "ended"],
+        "turn_intents": ["claim", "confirm"],
+        "must_say": [["3 boxes is 30 kilos", "105,000 won", "861,000"], ["Filed", "CLM-0001", "105,000 won", "January 7, 2027"]]
+      }
+    },
+    {
+      "id": "damaged-boxes-cancelled",
+      "chip": "Cancel at confirm",
+      "title": "Damaged boxes above the limit — caller cancels",
+      "blurb": "5 boxes on NF-1049 → 175,000 won (senior review); caller says no at the read-back.",
+      "turns": [
+        {"say": "On NF-1049, five boxes were damaged."},
+        {"say": "No."},
+        {"say": "No, thanks. Bye."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "cancelled",
+        "ticket": null,
+        "turn_states": ["need_confirm", "open", "ended"],
+        "turn_intents": ["claim", "deny", "goodbye"],
+        "must_say": [["175,000 won", "150,000 won", "senior review"], ["won't file"], ["Thanks for calling NiceFarm"]]
+      }
+    },
+    {
+      "id": "settlement-status",
+      "chip": "Settlement status",
+      "title": "Settlement status — payout and date",
+      "blurb": "When will NF-1042 be paid? Gross, 8% commission, net and settlement date.",
+      "turns": [
+        {"say": "When will I get paid for NF-1042?"},
+        {"say": "No, that's all. Thanks."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "info",
+        "ticket": null,
+        "turn_states": ["open", "ended"],
+        "turn_intents": ["status", "goodbye"],
+        "must_say": [["3,532,800 won", "January 6, 2027", "307,200 won"], ["Thanks for calling NiceFarm"]]
+      }
+    },
+    {
+      "id": "paid-order-claim",
+      "chip": "Paid order",
+      "title": "Claim on an already-paid settlement — accounts review",
+      "blurb": "NF-1039 was paid on Dec 26, 2026 — the agent offers an accounts review ticket instead of changing it.",
+      "turns": [
+        {"say": "I want to claim on NF-1039 — it arrived short."},
+        {"say": "Yes, please."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "pending_review",
+        "ticket": {"type": "paid_order_review", "order_id": "NF-1039", "status": "pending_review", "adjustment_krw": null, "revised_payout_krw": null, "reference": "CLM-0001"},
+        "turn_states": ["need_confirm", "ended"],
+        "turn_intents": ["claim", "confirm"],
+        "must_say": [["NF-1039", "already paid on December 26, 2026", "accounts review"], ["accounts review", "CLM-0001", "one business day"]]
+      }
+    },
+    {
+      "id": "human-handoff",
+      "chip": "Talk to a person",
+      "title": "Caller asks for a person — callback ticket",
+      "blurb": "No human queue on the demo line: the agent promises a callback within one business day.",
+      "turns": [
+        {"say": "Can I talk to a real person?"}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "callback",
+        "ticket": {"type": "callback", "order_id": null, "status": "open", "adjustment_krw": null, "revised_payout_krw": null, "reference": "CLM-0001"},
+        "turn_states": ["ended"],
+        "turn_intents": ["human"],
+        "must_say": [["callback", "CLM-0001", "one business day"]]
+      }
+    },
+    {
+      "id": "barge-in-correction",
+      "chip": "Barge-in correction",
+      "title": "Caller changes their mind mid-confirmation — barge-in correction",
+      "blurb": "Starts on damaged boxes, interrupts with 'actually it's short weight, 8 kilos' — the engine recomputes.",
+      "turns": [
+        {"say": "I have a claim on NF-1049. Two boxes were damaged."},
+        {"say": "Actually, hold on — it's short weight, 8 kilos."},
+        {"say": "Yes, file it."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "short_weight", "order_id": "NF-1049", "status": "approved", "adjustment_krw": 28000, "revised_payout_krw": 938000, "reference": "CLM-0001"},
+        "turn_states": ["need_confirm", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["70,000 won", "896,000"], ["Short weight", "28,000 won", "938,000", "2.67 percent"], ["Filed", "CLM-0001", "28,000 won"]]
+      }
+    },
+    {
+      "id": "unknown-order-then-found",
+      "chip": "Unknown order → retry",
+      "title": "Unknown order number — looked up again on the same call",
+      "blurb": "NF-9999 is not found; the caller corrects to NF-1042 with 6 kg missing.",
+      "turns": [
+        {"say": "I want to check a claim. Order NF-9999."},
+        {"say": "Sorry, NF-1042. Six kilos were missing."},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "short_weight", "order_id": "NF-1042", "status": "approved", "adjustment_krw": 96000, "revised_payout_krw": 3436800, "reference": "CLM-0001"},
+        "turn_states": ["need_order", "need_confirm", "ended"],
+        "turn_intents": ["claim", "claim", "confirm"],
+        "must_say": [["can't find order NF-9999", "say it again"], ["96,000 won", "3,436,800"], ["Filed", "CLM-0001"]]
+      }
+    },
+    {
+      "id": "food-safety-escalation",
+      "chip": "Food safety",
+      "title": "Food-safety mention — immediate human escalation, no math",
+      "blurb": "'Someone got sick' is never handled by the agent — it is escalated at once.",
+      "turns": [
+        {"say": "Someone got sick from the strawberries in order NF-1042."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "callback",
+        "ticket": {"type": "food_safety_escalation", "order_id": null, "status": "open", "adjustment_krw": null, "revised_payout_krw": null, "reference": "CLM-0001"},
+        "turn_states": ["ended"],
+        "turn_intents": ["sensitive"],
+        "must_say": [["Food safety", "CLM-0001", "one business day"]]
+      }
+    },
+    {
+      "id": "dtmf-order-status",
+      "chip": "Keypad lookup",
+      "title": "DTMF keypad — press 2 for status, type 1042",
+      "blurb": "Keypad entry: 2 (status) then 1-0-4-2 for NF-1042.",
+      "turns": [
+        {"dtmf": "2"},
+        {"dtmf": "1"},
+        {"dtmf": "0"},
+        {"dtmf": "4"},
+        {"dtmf": "2"},
+        {"say": "Thanks, bye."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "info",
+        "ticket": null,
+        "turn_states": ["need_order", "need_order", "need_order", "need_order", "open", "ended"],
+        "turn_intents": ["status", "dtmf", "dtmf", "dtmf", "dtmf", "goodbye"],
+        "must_say": [["What's the order number"], [], [], [], ["3,532,800 won", "January 6, 2027"], ["Thanks for calling NiceFarm"]]
+      }
+    },
+    {
+      "id": "repeat-and-explain",
+      "chip": "Repeat & explain",
+      "title": "Repeat and explain the math before confirming",
+      "blurb": "'Can you repeat that?' then 'How did you get 96,000?' — the agent shows the arithmetic and re-asks.",
+      "turns": [
+        {"say": "Claim on NF-1042 — 6 kilos short."},
+        {"say": "Can you repeat that?"},
+        {"say": "How did you get 96,000?"},
+        {"say": "Yes."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "filed",
+        "ticket": {"type": "short_weight", "order_id": "NF-1042", "status": "approved", "adjustment_krw": 96000, "revised_payout_krw": 3436800, "reference": "CLM-0001"},
+        "turn_states": ["need_confirm", "need_confirm", "need_confirm", "ended"],
+        "turn_intents": ["claim", "repeat", "explain", "confirm"],
+        "must_say": [["96,000 won", "3,436,800"], ["96,000 won", "3,436,800"], ["6 kilos at 16,000 won per kilo is 96,000 won", "2.5 percent", "1.5 percent"], ["Filed", "CLM-0001"]]
+      }
+    },
+    {
+      "id": "order-only-then-status",
+      "chip": "Order first, then status",
+      "title": "Order number first, then the settlement status",
+      "blurb": "Caller opens with NF-1051 only; the agent asks what they need, then answers the payout.",
+      "turns": [
+        {"say": "NF-1051."},
+        {"say": "Settlement status."},
+        {"say": "Thanks, bye."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "info",
+        "ticket": null,
+        "turn_states": ["need_intent", "open", "ended"],
+        "turn_intents": ["order_only", "status", "goodbye"],
+        "must_say": [["NF-1051", "Is this about a delivery claim"], ["1,104,000 won", "January 12, 2027"], ["Thanks for calling NiceFarm"]]
+      }
+    },
+    {
+      "id": "unclear-then-human",
+      "chip": "Unclear → human",
+      "title": "Unrecognised speech — reprompt once, then hand off to a person",
+      "blurb": "An unclear first utterance gets a short reprompt; 'talk to a human' opens a callback ticket.",
+      "turns": [
+        {"say": "Uhh, blorp."},
+        {"say": "Let me talk to a human."}
+      ],
+      "expect": {
+        "final_state": "ended",
+        "outcome": "callback",
+        "ticket": {"type": "callback", "order_id": null, "status": "open", "adjustment_krw": null, "revised_payout_krw": null, "reference": "CLM-0001"},
+        "turn_states": ["start", "ended"],
+        "turn_intents": ["unknown", "human"],
+        "must_say": [["didn't catch that"], ["callback", "CLM-0001", "one business day"]]
+      }
+    }
+  ]
+}

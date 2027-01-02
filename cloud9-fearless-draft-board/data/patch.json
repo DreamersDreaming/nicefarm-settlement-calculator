@@ -1,0 +1,8 @@
+{
+ "version": "16.24.1",
+ "locale": "en_US",
+ "source": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/en_US/champion.json",
+ "fetched": "2026-12-31",
+ "count": 173,
+ "note": "Champion names, titles, tags and icons are from Riot Games' Data Dragon. League of Legends is a trademark of Riot Games. This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends."
+}

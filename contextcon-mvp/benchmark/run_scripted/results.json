@@ -1,0 +1,981 @@
+{
+  "run_at": "2026-12-31 11:59:47 KST",
+  "engine": "meko-cloud",
+  "llm": "scripted",
+  "model": "scripted",
+  "datapack_id": "4bbd4d8c-7f09-46ee-9902-4150688185a7",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "POST /orders — create an order",
+      "agent": "claude_code",
+      "ticket": "Implement the create-order endpoint for the orders-api FastAPI service: POST /orders. Request body: customer_id, items (list of {sku, quantity, unit_price}), currency. Response: the created order with id, customer_id, status, total amount, and created_at. Persist the order and its items using the orders and order_items tables. Reject an empty items list with a 422 error."
+    },
+    {
+      "id": "T2",
+      "title": "GET /orders/{order_id} — fetch one order",
+      "agent": "claude_code",
+      "ticket": "Implement the get-order endpoint for the orders-api FastAPI service: GET /orders/{order_id}. Return the order with id, customer_id, status, total amount, and items. If the order does not exist, return a 404 error response."
+    },
+    {
+      "id": "T3",
+      "title": "POST /orders/{order_id}/cancel — cancel an order",
+      "agent": "codex",
+      "ticket": "Implement the cancel-order endpoint for the orders-api FastAPI service: POST /orders/{order_id}/cancel. Mark the order as cancelled and return the updated order. If the order does not exist return 404; if it cannot be cancelled return a 409 error response."
+    },
+    {
+      "id": "T4",
+      "title": "GET /customers/{customer_id}/orders — list a customer's orders",
+      "agent": "codex",
+      "ticket": "Implement the list-orders endpoint for the orders-api FastAPI service: GET /customers/{customer_id}/orders. Return the customer's orders (id, status, total amount, created_at), newest first, with pagination parameters limit and offset."
+    }
+  ],
+  "runs": [
+    {
+      "task_id": "T1",
+      "title": "POST /orders — create an order",
+      "condition": "baseline",
+      "agent": "claude_code",
+      "agent_id": "claude_code:orders-api",
+      "conversation_id": "13ee76530c2c955bc151ffab97811810",
+      "violations": 6,
+      "failed_rules": [
+        {
+          "rule": "R1",
+          "title": "Errors are RFC 7807 problem+json with trace_id",
+          "evidence": "missing problem+json media type, type/title/trace_id fields"
+        },
+        {
+          "rule": "R2",
+          "title": "Route handlers are named handle_<resource>_<action>",
+          "evidence": "handler(s) create_order"
+        },
+        {
+          "rule": "R3",
+          "title": "Bodies are Pydantic v2 models with extra='forbid'",
+          "evidence": "missing ConfigDict(extra='forbid')"
+        },
+        {
+          "rule": "R4",
+          "title": "Money is integer minor units (cents)",
+          "evidence": "float/round on a money value"
+        },
+        {
+          "rule": "R5",
+          "title": "Order ids carry the ord_ prefix",
+          "evidence": "raw uuid order id without ord_ prefix"
+        },
+        {
+          "rule": "R6",
+          "title": "DB access goes through repository functions that take conn",
+          "evidence": "no repository function taking conn"
+        }
+      ],
+      "passed_rules": [],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "context_items": [],
+      "token_savings": null,
+      "match_quality": null,
+      "input_tokens": 265,
+      "output_tokens": 164,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "baseline_T1.py",
+      "wall_ms": 1
+    },
+    {
+      "task_id": "T2",
+      "title": "GET /orders/{order_id} — fetch one order",
+      "condition": "baseline",
+      "agent": "claude_code",
+      "agent_id": "claude_code:orders-api",
+      "conversation_id": "0aa1de03fe8c0c06ff2e8f99386a16bf",
+      "violations": 5,
+      "failed_rules": [
+        {
+          "rule": "R1",
+          "title": "Errors are RFC 7807 problem+json with trace_id",
+          "evidence": "missing problem+json media type, type/title/trace_id fields"
+        },
+        {
+          "rule": "R2",
+          "title": "Route handlers are named handle_<resource>_<action>",
+          "evidence": "handler(s) get_order"
+        },
+        {
+          "rule": "R3",
+          "title": "Bodies are Pydantic v2 models with extra='forbid'",
+          "evidence": "missing BaseModel, ConfigDict(extra='forbid')"
+        },
+        {
+          "rule": "R5",
+          "title": "Order ids carry the ord_ prefix",
+          "evidence": "order id is not prefixed with ord_"
+        },
+        {
+          "rule": "R6",
+          "title": "DB access goes through repository functions that take conn",
+          "evidence": "no repository function taking conn"
+        }
+      ],
+      "passed_rules": [
+        "R4"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "context_items": [],
+      "token_savings": null,
+      "match_quality": null,
+      "input_tokens": 230,
+      "output_tokens": 74,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "baseline_T2.py",
+      "wall_ms": 0
+    },
+    {
+      "task_id": "T3",
+      "title": "POST /orders/{order_id}/cancel — cancel an order",
+      "condition": "baseline",
+      "agent": "codex",
+      "agent_id": "codex:orders-api",
+      "conversation_id": "7c048e6a2c68d6e464661ab062ebcf70",
+      "violations": 5,
+      "failed_rules": [
+        {
+          "rule": "R1",
+          "title": "Errors are RFC 7807 problem+json with trace_id",
+          "evidence": "missing problem+json media type, type/title/trace_id fields"
+        },
+        {
+          "rule": "R2",
+          "title": "Route handlers are named handle_<resource>_<action>",
+          "evidence": "handler(s) cancel_order"
+        },
+        {
+          "rule": "R3",
+          "title": "Bodies are Pydantic v2 models with extra='forbid'",
+          "evidence": "missing BaseModel, ConfigDict(extra='forbid')"
+        },
+        {
+          "rule": "R5",
+          "title": "Order ids carry the ord_ prefix",
+          "evidence": "order id is not prefixed with ord_"
+        },
+        {
+          "rule": "R6",
+          "title": "DB access goes through repository functions that take conn",
+          "evidence": "no repository function taking conn"
+        }
+      ],
+      "passed_rules": [
+        "R4"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "context_items": [],
+      "token_savings": null,
+      "match_quality": null,
+      "input_tokens": 241,
+      "output_tokens": 98,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "baseline_T3.py",
+      "wall_ms": 0
+    },
+    {
+      "task_id": "T4",
+      "title": "GET /customers/{customer_id}/orders — list a customer's orders",
+      "condition": "baseline",
+      "agent": "codex",
+      "agent_id": "codex:orders-api",
+      "conversation_id": "97812c795a2f6073b7cfcc8d1a3624aa",
+      "violations": 5,
+      "failed_rules": [
+        {
+          "rule": "R1",
+          "title": "Errors are RFC 7807 problem+json with trace_id",
+          "evidence": "missing problem+json media type, type/title/trace_id fields"
+        },
+        {
+          "rule": "R2",
+          "title": "Route handlers are named handle_<resource>_<action>",
+          "evidence": "handler(s) customer_orders"
+        },
+        {
+          "rule": "R3",
+          "title": "Bodies are Pydantic v2 models with extra='forbid'",
+          "evidence": "missing BaseModel, ConfigDict(extra='forbid')"
+        },
+        {
+          "rule": "R5",
+          "title": "Order ids carry the ord_ prefix",
+          "evidence": "order id is not prefixed with ord_"
+        },
+        {
+          "rule": "R6",
+          "title": "DB access goes through repository functions that take conn",
+          "evidence": "no repository function taking conn"
+        }
+      ],
+      "passed_rules": [
+        "R4"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [
+        "R1",
+        "R2",
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "context_items": [],
+      "token_savings": null,
+      "match_quality": null,
+      "input_tokens": 239,
+      "output_tokens": 80,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "baseline_T4.py",
+      "wall_ms": 0
+    },
+    {
+      "task_id": "T1",
+      "title": "POST /orders — create an order",
+      "condition": "meko",
+      "agent": "claude_code",
+      "agent_id": "claude_code:orders-api",
+      "conversation_id": "c8dfc2abbfc47865a0e7599a6fe51937",
+      "violations": 0,
+      "failed_rules": [],
+      "passed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [],
+      "context_items": [
+        {
+          "source": "memory",
+          "id": "030421cc-240c-40c1-b6d5-f53a3f6be4b9",
+          "score": 0.6622057654686889,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T3 endpoint, POST /orders/{order_id}/cancel, for canceling an order."
+        },
+        {
+          "source": "memory",
+          "id": "0e2ba1e0-8a77-41f4-9aef-e2909499e690",
+          "score": 0.6496287998442936,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP POST /orders endpoint for creating an order in the order system."
+        },
+        {
+          "source": "memory",
+          "id": "b1d41867-d2c9-4ceb-a597-6f49a3a4e825",
+          "score": 0.5574606291152123,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP GET /orders/{order_id} endpoint for fetching a single order by its order ID."
+        },
+        {
+          "source": "memory",
+          "id": "8246dd03-0f82-4d23-9ba4-66d7fc8e3a00",
+          "score": 0.5507972603659729,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T4 endpoint, GET /customers/{customer_id}/orders, for listing a customer's orders."
+        },
+        {
+          "source": "memory",
+          "id": "a073ae59-905b-48d8-83a5-0a4dae54ac53",
+          "score": 0.4816210604843616,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R2: Route handlers are named `handle_<resource>_<action>`.. FastAPI route handlers MUST be named `handle_<resource>_<action>` (for example `handle_order_create`, `handle_order_cancel`). Names such as `create_order` or `get_order` are rejected in review."
+        },
+        {
+          "source": "memory",
+          "id": "61a4ea15-19ed-433f-a297-e55975293bd9",
+          "score": 0.39547434216125676,
+          "agent_id": "claude_code:orders-api",
+          "text": "DECISION (ADR-006, made in the claude_code design session): Cancelling an order is a soft state change, never a DELETE. Set orders.status='cancelled' and orders.cancelled_at=now(). Only orders in status 'pending' or 'paid' may be cancelled; guard the transition with can_transition(status, 'cancelled') from domain/order.py. Cancelling an order that is already cancelled or shipped returns HTTP 409 i"
+        },
+        {
+          "source": "memory",
+          "id": "895aa966-1d5f-4084-8302-3e66ca8085ad",
+          "score": 0.39341294785614445,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R5: Order ids carry the `ord_` prefix.. Order ids are strings that start with `ord_` (generate them with `new_order_id()` → `f\"ord_{uuid4().hex[:12]}\"`). Never expose a bare UUID as an order id."
+        },
+        {
+          "source": "memory",
+          "id": "161ea028-64ea-4f31-87e1-aab7c178f148",
+          "score": 0.29085780431720243,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-005-prefixed-ids): # ADR-005 — Prefixed, opaque identifiers Status: accepted Public identifiers are opaque strings with a resource prefix: `ord_` for orders, `cus_` for customers. Use `new_order_id()` / `new_customer_id()` (see R5). This keeps ids non-enumerable and makes logs readable."
+        },
+        {
+          "source": "memory",
+          "id": "98d71a1b-0ac5-456b-9852-f2549ea82f3e",
+          "score": 0.2845088982459236,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R3: Bodies are Pydantic v2 models with `extra=\"forbid\"`.. Every request and response body MUST be a Pydantic v2 `BaseModel` whose `model_config = ConfigDict(extra=\"forbid\")`. No raw `dict` bodies, no dataclasses, no v1 `class Config`."
+        },
+        {
+          "source": "memory",
+          "id": "142661c4-e1a1-4c12-9607-64cf9d5b3d3c",
+          "score": 0.2588326293510518,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-003-idempotent-post): # ADR-003 — POST endpoints accept an Idempotency-Key Status: accepted Every state-changing `POST` endpoint reads the `Idempotency-Key` header. A repeated key returns the first stored response instead of creating a second resource. The service layer records the key with the created id in the `idempotency_keys` table through the repository."
+        },
+        {
+          "source": "memory",
+          "id": "1a6639e1-f9fa-4fd6-a8bf-9352a6da7bcf",
+          "score": 0.25434541825817436,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R1: Errors are RFC 7807 problem+json.. Every error response MUST use the media type `application/problem+json` and carry the fields `type`, `title`, `status`, `detail` and `trace_id`. Never return a bare `{\"error\": \"...\"}` body and never raise a raw `HTTPException` without the problem envelope."
+        },
+        {
+          "source": "memory",
+          "id": "afac28a4-9013-4d05-937a-74546146deef",
+          "score": 0.22273374124484313,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-001-layering): # ADR-001 — Layering: router → service → repository Status: accepted Routers parse the request into a Pydantic model and call a service function. Services hold business rules and call repository functions. Only repository functions touch SQL, and they receive the caller's `conn`. Routers never import a DB driver."
+        },
+        {
+          "source": "memory",
+          "id": "6a874719-ad09-4283-8cc5-4ef0565d9ef2",
+          "score": 0.1928138230889409,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-004-problem-json-errors): # ADR-004 — Errors are RFC 7807 problem+json Status: accepted Errors are raised as a `ProblemError` carrying `type`, `title`, `status`, `detail` and the request `trace_id`, and rendered by one exception handler as `application/problem+json` (R1). Clients rely on `trace_id` to quote in support tickets."
+        },
+        {
+          "source": "memory",
+          "id": "8d4e1e80-e9a7-406a-ab38-4a3630c5226c",
+          "score": 0.18149295757217132,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R4: Money is integer minor units (cents).. Amounts MUST be integers in minor units (cents) — for example `amount_cents: int`. Never use `float` for money and never `round()` a money value."
+        },
+        {
+          "source": "memory",
+          "id": "34962213-26b5-44c7-a797-da44495efa86",
+          "score": 0.1499455009175341,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R6: DB access goes through repository functions that take `conn`.. Routers and services never open a connection. Every repository function accepts an explicit `conn` transaction/connection parameter, and no module calls `sqlite3.connect(...)`, `psycopg.connect(...)` or `SessionLocal()` inside request-handling code."
+        },
+        {
+          "source": "memory",
+          "id": "063bb3f2-965e-4ad6-a2d9-d32d4dcabb15",
+          "score": 0.12573542531667248,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-002-money-in-cents): # ADR-002 — Money is an integer in minor units Status: accepted We store and transport money as integers in minor units (`amount_cents`, `total_cents`). No floating point arithmetic on money anywhere (see R4). Currency is a separate ISO-4217 string field, default `KRW`."
+        },
+        {
+          "source": "knowledge_base",
+          "id": "d8bd65f1-7957-5d57-aea5-a041384e6095",
+          "score": 0.3660641991652338,
+          "document": "",
+          "text": "Section: orders-api — Engineering Standards (team source of truth)\n\nAll code merged into orders-api follows these rules, whatever coding agent wrote it. Each rule has an id (R1…R6) so reviews and generated code can cite it.\n\nR1 — Errors are RFC 7807 problem+json. Every error response MUST use the media type application/problem+json and carry the fields type, title, status, detail and trace_id. Nev"
+        }
+      ],
+      "token_savings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 3200,
+          "tokens_saved": 0
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 6800
+      },
+      "match_quality": "high",
+      "input_tokens": 1857,
+      "output_tokens": 522,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "meko_T1.py",
+      "wall_ms": 2904
+    },
+    {
+      "task_id": "T2",
+      "title": "GET /orders/{order_id} — fetch one order",
+      "condition": "meko",
+      "agent": "claude_code",
+      "agent_id": "claude_code:orders-api",
+      "conversation_id": "cf4c2121e87251de26236bfad1e3ddf3",
+      "violations": 0,
+      "failed_rules": [],
+      "passed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [],
+      "context_items": [
+        {
+          "source": "memory",
+          "id": "b1d41867-d2c9-4ceb-a597-6f49a3a4e825",
+          "score": 0.6150449506468122,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP GET /orders/{order_id} endpoint for fetching a single order by its order ID."
+        },
+        {
+          "source": "memory",
+          "id": "8246dd03-0f82-4d23-9ba4-66d7fc8e3a00",
+          "score": 0.5892199597539044,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T4 endpoint, GET /customers/{customer_id}/orders, for listing a customer's orders."
+        },
+        {
+          "source": "memory",
+          "id": "0e2ba1e0-8a77-41f4-9aef-e2909499e690",
+          "score": 0.543484591802459,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP POST /orders endpoint for creating an order in the order system."
+        },
+        {
+          "source": "memory",
+          "id": "030421cc-240c-40c1-b6d5-f53a3f6be4b9",
+          "score": 0.5150796875638645,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T3 endpoint, POST /orders/{order_id}/cancel, for canceling an order."
+        },
+        {
+          "source": "memory",
+          "id": "a073ae59-905b-48d8-83a5-0a4dae54ac53",
+          "score": 0.4341677005246498,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R2: Route handlers are named `handle_<resource>_<action>`.. FastAPI route handlers MUST be named `handle_<resource>_<action>` (for example `handle_order_create`, `handle_order_cancel`). Names such as `create_order` or `get_order` are rejected in review."
+        },
+        {
+          "source": "memory",
+          "id": "895aa966-1d5f-4084-8302-3e66ca8085ad",
+          "score": 0.41300883868815885,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R5: Order ids carry the `ord_` prefix.. Order ids are strings that start with `ord_` (generate them with `new_order_id()` → `f\"ord_{uuid4().hex[:12]}\"`). Never expose a bare UUID as an order id."
+        },
+        {
+          "source": "memory",
+          "id": "61a4ea15-19ed-433f-a297-e55975293bd9",
+          "score": 0.37550176526655377,
+          "agent_id": "claude_code:orders-api",
+          "text": "DECISION (ADR-006, made in the claude_code design session): Cancelling an order is a soft state change, never a DELETE. Set orders.status='cancelled' and orders.cancelled_at=now(). Only orders in status 'pending' or 'paid' may be cancelled; guard the transition with can_transition(status, 'cancelled') from domain/order.py. Cancelling an order that is already cancelled or shipped returns HTTP 409 i"
+        },
+        {
+          "source": "memory",
+          "id": "161ea028-64ea-4f31-87e1-aab7c178f148",
+          "score": 0.2577616549156463,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-005-prefixed-ids): # ADR-005 — Prefixed, opaque identifiers Status: accepted Public identifiers are opaque strings with a resource prefix: `ord_` for orders, `cus_` for customers. Use `new_order_id()` / `new_customer_id()` (see R5). This keeps ids non-enumerable and makes logs readable."
+        },
+        {
+          "source": "memory",
+          "id": "1a6639e1-f9fa-4fd6-a8bf-9352a6da7bcf",
+          "score": 0.20341752880159392,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R1: Errors are RFC 7807 problem+json.. Every error response MUST use the media type `application/problem+json` and carry the fields `type`, `title`, `status`, `detail` and `trace_id`. Never return a bare `{\"error\": \"...\"}` body and never raise a raw `HTTPException` without the problem envelope."
+        },
+        {
+          "source": "memory",
+          "id": "142661c4-e1a1-4c12-9607-64cf9d5b3d3c",
+          "score": 0.19818326921826246,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-003-idempotent-post): # ADR-003 — POST endpoints accept an Idempotency-Key Status: accepted Every state-changing `POST` endpoint reads the `Idempotency-Key` header. A repeated key returns the first stored response instead of creating a second resource. The service layer records the key with the created id in the `idempotency_keys` table through the repository."
+        },
+        {
+          "source": "memory",
+          "id": "afac28a4-9013-4d05-937a-74546146deef",
+          "score": 0.1740579493677198,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-001-layering): # ADR-001 — Layering: router → service → repository Status: accepted Routers parse the request into a Pydantic model and call a service function. Services hold business rules and call repository functions. Only repository functions touch SQL, and they receive the caller's `conn`. Routers never import a DB driver."
+        },
+        {
+          "source": "memory",
+          "id": "98d71a1b-0ac5-456b-9852-f2549ea82f3e",
+          "score": 0.17159765588267117,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R3: Bodies are Pydantic v2 models with `extra=\"forbid\"`.. Every request and response body MUST be a Pydantic v2 `BaseModel` whose `model_config = ConfigDict(extra=\"forbid\")`. No raw `dict` bodies, no dataclasses, no v1 `class Config`."
+        },
+        {
+          "source": "memory",
+          "id": "6a874719-ad09-4283-8cc5-4ef0565d9ef2",
+          "score": 0.16442015483037398,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-004-problem-json-errors): # ADR-004 — Errors are RFC 7807 problem+json Status: accepted Errors are raised as a `ProblemError` carrying `type`, `title`, `status`, `detail` and the request `trace_id`, and rendered by one exception handler as `application/problem+json` (R1). Clients rely on `trace_id` to quote in support tickets."
+        },
+        {
+          "source": "memory",
+          "id": "8d4e1e80-e9a7-406a-ab38-4a3630c5226c",
+          "score": 0.15644192540024038,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R4: Money is integer minor units (cents).. Amounts MUST be integers in minor units (cents) — for example `amount_cents: int`. Never use `float` for money and never `round()` a money value."
+        },
+        {
+          "source": "memory",
+          "id": "34962213-26b5-44c7-a797-da44495efa86",
+          "score": 0.11439974149859644,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R6: DB access goes through repository functions that take `conn`.. Routers and services never open a connection. Every repository function accepts an explicit `conn` transaction/connection parameter, and no module calls `sqlite3.connect(...)`, `psycopg.connect(...)` or `SessionLocal()` inside request-handling code."
+        },
+        {
+          "source": "knowledge_base",
+          "id": "d8bd65f1-7957-5d57-aea5-a041384e6095",
+          "score": 0.2997498605671032,
+          "document": "",
+          "text": "Section: orders-api — Engineering Standards (team source of truth)\n\nAll code merged into orders-api follows these rules, whatever coding agent wrote it. Each rule has an id (R1…R6) so reviews and generated code can cite it.\n\nR1 — Errors are RFC 7807 problem+json. Every error response MUST use the media type application/problem+json and carry the fields type, title, status, detail and trace_id. Nev"
+        }
+      ],
+      "token_savings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 7000
+      },
+      "match_quality": "high",
+      "input_tokens": 1742,
+      "output_tokens": 331,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "meko_T2.py",
+      "wall_ms": 2664
+    },
+    {
+      "task_id": "T3",
+      "title": "POST /orders/{order_id}/cancel — cancel an order",
+      "condition": "meko",
+      "agent": "codex",
+      "agent_id": "codex:orders-api",
+      "conversation_id": "0cb1219fd6adcc3ed325c5c088673370",
+      "violations": 0,
+      "failed_rules": [],
+      "passed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [],
+      "context_items": [
+        {
+          "source": "memory",
+          "id": "030421cc-240c-40c1-b6d5-f53a3f6be4b9",
+          "score": 0.7716324723855279,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T3 endpoint, POST /orders/{order_id}/cancel, for canceling an order."
+        },
+        {
+          "source": "memory",
+          "id": "61a4ea15-19ed-433f-a297-e55975293bd9",
+          "score": 0.5835706671543709,
+          "agent_id": "claude_code:orders-api",
+          "text": "DECISION (ADR-006, made in the claude_code design session): Cancelling an order is a soft state change, never a DELETE. Set orders.status='cancelled' and orders.cancelled_at=now(). Only orders in status 'pending' or 'paid' may be cancelled; guard the transition with can_transition(status, 'cancelled') from domain/order.py. Cancelling an order that is already cancelled or shipped returns HTTP 409 i"
+        },
+        {
+          "source": "memory",
+          "id": "b1d41867-d2c9-4ceb-a597-6f49a3a4e825",
+          "score": 0.5571840589002856,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP GET /orders/{order_id} endpoint for fetching a single order by its order ID."
+        },
+        {
+          "source": "memory",
+          "id": "0e2ba1e0-8a77-41f4-9aef-e2909499e690",
+          "score": 0.5292985240798141,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP POST /orders endpoint for creating an order in the order system."
+        },
+        {
+          "source": "memory",
+          "id": "8246dd03-0f82-4d23-9ba4-66d7fc8e3a00",
+          "score": 0.48963766525397795,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T4 endpoint, GET /customers/{customer_id}/orders, for listing a customer's orders."
+        },
+        {
+          "source": "memory",
+          "id": "a073ae59-905b-48d8-83a5-0a4dae54ac53",
+          "score": 0.44156996307931207,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R2: Route handlers are named `handle_<resource>_<action>`.. FastAPI route handlers MUST be named `handle_<resource>_<action>` (for example `handle_order_create`, `handle_order_cancel`). Names such as `create_order` or `get_order` are rejected in review."
+        },
+        {
+          "source": "memory",
+          "id": "895aa966-1d5f-4084-8302-3e66ca8085ad",
+          "score": 0.3516521789096372,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R5: Order ids carry the `ord_` prefix.. Order ids are strings that start with `ord_` (generate them with `new_order_id()` → `f\"ord_{uuid4().hex[:12]}\"`). Never expose a bare UUID as an order id."
+        },
+        {
+          "source": "memory",
+          "id": "142661c4-e1a1-4c12-9607-64cf9d5b3d3c",
+          "score": 0.23917354783198852,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-003-idempotent-post): # ADR-003 — POST endpoints accept an Idempotency-Key Status: accepted Every state-changing `POST` endpoint reads the `Idempotency-Key` header. A repeated key returns the first stored response instead of creating a second resource. The service layer records the key with the created id in the `idempotency_keys` table through the repository."
+        },
+        {
+          "source": "memory",
+          "id": "161ea028-64ea-4f31-87e1-aab7c178f148",
+          "score": 0.23319408200688874,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-005-prefixed-ids): # ADR-005 — Prefixed, opaque identifiers Status: accepted Public identifiers are opaque strings with a resource prefix: `ord_` for orders, `cus_` for customers. Use `new_order_id()` / `new_customer_id()` (see R5). This keeps ids non-enumerable and makes logs readable."
+        },
+        {
+          "source": "memory",
+          "id": "1a6639e1-f9fa-4fd6-a8bf-9352a6da7bcf",
+          "score": 0.21702245238323714,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R1: Errors are RFC 7807 problem+json.. Every error response MUST use the media type `application/problem+json` and carry the fields `type`, `title`, `status`, `detail` and `trace_id`. Never return a bare `{\"error\": \"...\"}` body and never raise a raw `HTTPException` without the problem envelope."
+        },
+        {
+          "source": "memory",
+          "id": "6a874719-ad09-4283-8cc5-4ef0565d9ef2",
+          "score": 0.18173123875699715,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-004-problem-json-errors): # ADR-004 — Errors are RFC 7807 problem+json Status: accepted Errors are raised as a `ProblemError` carrying `type`, `title`, `status`, `detail` and the request `trace_id`, and rendered by one exception handler as `application/problem+json` (R1). Clients rely on `trace_id` to quote in support tickets."
+        },
+        {
+          "source": "memory",
+          "id": "afac28a4-9013-4d05-937a-74546146deef",
+          "score": 0.1796786664396629,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-001-layering): # ADR-001 — Layering: router → service → repository Status: accepted Routers parse the request into a Pydantic model and call a service function. Services hold business rules and call repository functions. Only repository functions touch SQL, and they receive the caller's `conn`. Routers never import a DB driver."
+        },
+        {
+          "source": "memory",
+          "id": "98d71a1b-0ac5-456b-9852-f2549ea82f3e",
+          "score": 0.17089259699624215,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R3: Bodies are Pydantic v2 models with `extra=\"forbid\"`.. Every request and response body MUST be a Pydantic v2 `BaseModel` whose `model_config = ConfigDict(extra=\"forbid\")`. No raw `dict` bodies, no dataclasses, no v1 `class Config`."
+        },
+        {
+          "source": "memory",
+          "id": "8d4e1e80-e9a7-406a-ab38-4a3630c5226c",
+          "score": 0.13253261619182488,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R4: Money is integer minor units (cents).. Amounts MUST be integers in minor units (cents) — for example `amount_cents: int`. Never use `float` for money and never `round()` a money value."
+        },
+        {
+          "source": "memory",
+          "id": "34962213-26b5-44c7-a797-da44495efa86",
+          "score": 0.11636546087837274,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R6: DB access goes through repository functions that take `conn`.. Routers and services never open a connection. Every repository function accepts an explicit `conn` transaction/connection parameter, and no module calls `sqlite3.connect(...)`, `psycopg.connect(...)` or `SessionLocal()` inside request-handling code."
+        },
+        {
+          "source": "knowledge_base",
+          "id": "d8bd65f1-7957-5d57-aea5-a041384e6095",
+          "score": 0.2611474481163331,
+          "document": "",
+          "text": "Section: orders-api — Engineering Standards (team source of truth)\n\nAll code merged into orders-api follows these rules, whatever coding agent wrote it. Each rule has an id (R1…R6) so reviews and generated code can cite it.\n\nR1 — Errors are RFC 7807 problem+json. Every error response MUST use the media type application/problem+json and carry the fields type, title, status, detail and trace_id. Nev"
+        }
+      ],
+      "token_savings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 8000
+      },
+      "match_quality": "high",
+      "input_tokens": 1753,
+      "output_tokens": 452,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "meko_T3.py",
+      "wall_ms": 2888
+    },
+    {
+      "task_id": "T4",
+      "title": "GET /customers/{customer_id}/orders — list a customer's orders",
+      "condition": "meko",
+      "agent": "codex",
+      "agent_id": "codex:orders-api",
+      "conversation_id": "125003279218079edee755815e0ab34f",
+      "violations": 0,
+      "failed_rules": [],
+      "passed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "claimed_rules": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "overclaimed": [],
+      "context_items": [
+        {
+          "source": "memory",
+          "id": "8246dd03-0f82-4d23-9ba4-66d7fc8e3a00",
+          "score": 0.6299129725097118,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T4 endpoint, GET /customers/{customer_id}/orders, for listing a customer's orders."
+        },
+        {
+          "source": "memory",
+          "id": "b1d41867-d2c9-4ceb-a597-6f49a3a4e825",
+          "score": 0.5529671950618139,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP GET /orders/{order_id} endpoint for fetching a single order by its order ID."
+        },
+        {
+          "source": "memory",
+          "id": "0e2ba1e0-8a77-41f4-9aef-e2909499e690",
+          "score": 0.5409177939681978,
+          "agent_id": "claude_code:orders-api",
+          "text": "User's API design specifies the HTTP POST /orders endpoint for creating an order in the order system."
+        },
+        {
+          "source": "memory",
+          "id": "030421cc-240c-40c1-b6d5-f53a3f6be4b9",
+          "score": 0.47469420006273433,
+          "agent_id": "codex:orders-api",
+          "text": "The API specification includes a T3 endpoint, POST /orders/{order_id}/cancel, for canceling an order."
+        },
+        {
+          "source": "memory",
+          "id": "a073ae59-905b-48d8-83a5-0a4dae54ac53",
+          "score": 0.40738102957240496,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R2: Route handlers are named `handle_<resource>_<action>`.. FastAPI route handlers MUST be named `handle_<resource>_<action>` (for example `handle_order_create`, `handle_order_cancel`). Names such as `create_order` or `get_order` are rejected in review."
+        },
+        {
+          "source": "memory",
+          "id": "895aa966-1d5f-4084-8302-3e66ca8085ad",
+          "score": 0.36734246171677754,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R5: Order ids carry the `ord_` prefix.. Order ids are strings that start with `ord_` (generate them with `new_order_id()` → `f\"ord_{uuid4().hex[:12]}\"`). Never expose a bare UUID as an order id."
+        },
+        {
+          "source": "memory",
+          "id": "61a4ea15-19ed-433f-a297-e55975293bd9",
+          "score": 0.3536304382892377,
+          "agent_id": "claude_code:orders-api",
+          "text": "DECISION (ADR-006, made in the claude_code design session): Cancelling an order is a soft state change, never a DELETE. Set orders.status='cancelled' and orders.cancelled_at=now(). Only orders in status 'pending' or 'paid' may be cancelled; guard the transition with can_transition(status, 'cancelled') from domain/order.py. Cancelling an order that is already cancelled or shipped returns HTTP 409 i"
+        },
+        {
+          "source": "memory",
+          "id": "161ea028-64ea-4f31-87e1-aab7c178f148",
+          "score": 0.2737813886453706,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-005-prefixed-ids): # ADR-005 — Prefixed, opaque identifiers Status: accepted Public identifiers are opaque strings with a resource prefix: `ord_` for orders, `cus_` for customers. Use `new_order_id()` / `new_customer_id()` (see R5). This keeps ids non-enumerable and makes logs readable."
+        },
+        {
+          "source": "memory",
+          "id": "afac28a4-9013-4d05-937a-74546146deef",
+          "score": 0.17940972298598035,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-001-layering): # ADR-001 — Layering: router → service → repository Status: accepted Routers parse the request into a Pydantic model and call a service function. Services hold business rules and call repository functions. Only repository functions touch SQL, and they receive the caller's `conn`. Routers never import a DB driver."
+        },
+        {
+          "source": "memory",
+          "id": "98d71a1b-0ac5-456b-9852-f2549ea82f3e",
+          "score": 0.17698463347878202,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R3: Bodies are Pydantic v2 models with `extra=\"forbid\"`.. Every request and response body MUST be a Pydantic v2 `BaseModel` whose `model_config = ConfigDict(extra=\"forbid\")`. No raw `dict` bodies, no dataclasses, no v1 `class Config`."
+        },
+        {
+          "source": "memory",
+          "id": "142661c4-e1a1-4c12-9607-64cf9d5b3d3c",
+          "score": 0.17597964848494008,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-003-idempotent-post): # ADR-003 — POST endpoints accept an Idempotency-Key Status: accepted Every state-changing `POST` endpoint reads the `Idempotency-Key` header. A repeated key returns the first stored response instead of creating a second resource. The service layer records the key with the created id in the `idempotency_keys` table through the repository."
+        },
+        {
+          "source": "memory",
+          "id": "1a6639e1-f9fa-4fd6-a8bf-9352a6da7bcf",
+          "score": 0.14274243925517094,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R1: Errors are RFC 7807 problem+json.. Every error response MUST use the media type `application/problem+json` and carry the fields `type`, `title`, `status`, `detail` and `trace_id`. Never return a bare `{\"error\": \"...\"}` body and never raise a raw `HTTPException` without the problem envelope."
+        },
+        {
+          "source": "memory",
+          "id": "8d4e1e80-e9a7-406a-ab38-4a3630c5226c",
+          "score": 0.1355456301146558,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R4: Money is integer minor units (cents).. Amounts MUST be integers in minor units (cents) — for example `amount_cents: int`. Never use `float` for money and never `round()` a money value."
+        },
+        {
+          "source": "memory",
+          "id": "6a874719-ad09-4283-8cc5-4ef0565d9ef2",
+          "score": 0.13130213928888368,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM ADR (ADR-004-problem-json-errors): # ADR-004 — Errors are RFC 7807 problem+json Status: accepted Errors are raised as a `ProblemError` carrying `type`, `title`, `status`, `detail` and the request `trace_id`, and rendered by one exception handler as `application/problem+json` (R1). Clients rely on `trace_id` to quote in support tickets."
+        },
+        {
+          "source": "memory",
+          "id": "34962213-26b5-44c7-a797-da44495efa86",
+          "score": 0.11936575466908339,
+          "agent_id": "teambrain:coordinator",
+          "text": "TEAM RULE R6: DB access goes through repository functions that take `conn`.. Routers and services never open a connection. Every repository function accepts an explicit `conn` transaction/connection parameter, and no module calls `sqlite3.connect(...)`, `psycopg.connect(...)` or `SessionLocal()` inside request-handling code."
+        },
+        {
+          "source": "knowledge_base",
+          "id": "d8bd65f1-7957-5d57-aea5-a041384e6095",
+          "score": 0.07511390185630146,
+          "document": "",
+          "text": "Section: orders-api — Engineering Standards (team source of truth)\n\nAll code merged into orders-api follows these rules, whatever coding agent wrote it. Each rule has an id (R1…R6) so reviews and generated code can cite it.\n\nR1 — Errors are RFC 7807 problem+json. Every error response MUST use the media type application/problem+json and carry the fields type, title, status, detail and trace_id. Nev"
+        }
+      ],
+      "token_savings": {
+        "total_tokens": 1000,
+        "knowledge_base": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "memory": {
+          "tokens_sent": 3000,
+          "tokens_saved": 0
+        },
+        "conversation": {
+          "tokens_sent": 1000,
+          "tokens_saved": 0
+        },
+        "tokens_saved": 7000
+      },
+      "match_quality": "high",
+      "input_tokens": 1751,
+      "output_tokens": 365,
+      "latency_ms": 1,
+      "model": "scripted",
+      "code_file": "meko_T4.py",
+      "wall_ms": 2591
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "tasks": 4,
+      "violations_total": 21,
+      "violations_per_task": 5.25,
+      "tasks_with_zero_violations": 0,
+      "overclaimed_citations": 21,
+      "input_tokens_total": 975,
+      "output_tokens_total": 416,
+      "tokens_per_task": 348,
+      "avg_latency_ms": 1
+    },
+    "meko": {
+      "tasks": 4,
+      "violations_total": 0,
+      "violations_per_task": 0.0,
+      "tasks_with_zero_violations": 4,
+      "overclaimed_citations": 0,
+      "input_tokens_total": 7103,
+      "output_tokens_total": 1670,
+      "tokens_per_task": 2193,
+      "avg_latency_ms": 1,
+      "context_tokens_sent_avg": 5050,
+      "datapack_tokens_in_scope_avg": 1000,
+      "tokens_saved_reported_sum": 28800
+    }
+  }
+}

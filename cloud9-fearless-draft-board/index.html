@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fearless Draft Board — LoL draft organizer for Fearless Draft series</title>
+<meta name="description" content="A modular League of Legends draft organizer with Fearless Draft (Global Ban) rules: 20-step draft order, shrinking champion pools in Game 3/5, series score, CSV/JSON export. Cloud9 x JetBrains Sky's The Limit Hackathon 2026 — Category 2." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M8 10h7v5H8zM17 10h7v5h-7zM8 17h7v5H8zM17 17h7v5h-7z' fill='%2348d7ff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/board.css" />
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="34" height="34"><rect x="1" y="1" width="38" height="38" rx="10" fill="#0e1a30" stroke="#48d7ff"/><path d="M10 12h8.5v6.5H10zM21.5 12H30v6.5h-8.5zM10 21.5h8.5V28H10zM21.5 21.5H30V28h-8.5z" fill="#48d7ff"/></svg>
+    </span>
+    <span class="brand-text">
+      <strong>FEARLESS DRAFT BOARD</strong>
+      <small>League of Legends series organizer · Fearless Draft ready</small>
+    </span>
+  </div>
+
+  <div class="scoreboard" aria-live="polite">
+    <div class="team team-a">
+      <input id="teamA" class="team-name" maxlength="32" aria-label="Team A name" value="Team A" spellcheck="false" />
+      <span class="score" id="scoreA">0</span>
+    </div>
+    <div class="mid">
+      <span class="game-label" id="gameLabel">Game 1</span>
+      <span class="game-sub" id="gameSub">Bo3 · Team A on Blue</span>
+    </div>
+    <div class="team team-b">
+      <span class="score" id="scoreB">0</span>
+      <input id="teamB" class="team-name" maxlength="32" aria-label="Team B name" value="Team B" spellcheck="false" />
+    </div>
+  </div>
+
+  <div class="settings">
+    <label class="pill-select">Format
+      <select id="formatSel" aria-label="Series format">
+        <option value="Bo3">Bo3</option>
+        <option value="Bo5">Bo5</option>
+      </select>
+    </label>
+    <label class="switch" title="Fearless Draft: champions picked earlier in the series are locked">
+      <input type="checkbox" id="fearlessChk" checked />
+      <span>Fearless</span>
+    </label>
+    <label class="pill-select" id="scopeWrap">Scope
+      <select id="scopeSel" aria-label="Fearless scope">
+        <option value="picks">Picks only (LCK)</option>
+        <option value="picksAndBans">Picks + bans</option>
+      </select>
+    </label>
+    <button type="button" class="btn ghost" id="btnSwapFirst" title="Which team plays Blue side in Game 1">Game 1 Blue: <b id="firstBlueLabel">A</b></button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-area" aria-label="Draft board">
+    <div class="order-strip" id="orderStrip" aria-label="Draft order (20 steps)"></div>
+
+    <div class="boards">
+      <article class="team-board blue" id="boardBlue" aria-label="Blue side">
+        <header class="board-head">
+          <div><span class="side-tag">BLUE SIDE</span><h2 id="blueTeamName">Team A</h2></div>
+          <span class="side-note" id="blueNote">—</span>
+        </header>
+        <div class="slot-row" id="blueBans"><span class="row-label">BANS</span></div>
+        <div class="slot-row picks" id="bluePicks"><span class="row-label">PICKS</span></div>
+      </article>
+
+      <article class="team-board red" id="boardRed" aria-label="Red side">
+        <header class="board-head">
+          <div><span class="side-tag">RED SIDE</span><h2 id="redTeamName">Team B</h2></div>
+          <span class="side-note" id="redNote">—</span>
+        </header>
+        <div class="slot-row" id="redBans"><span class="row-label">BANS</span></div>
+        <div class="slot-row picks" id="redPicks"><span class="row-label">PICKS</span></div>
+      </article>
+    </div>
+
+    <div class="action-bar" id="actionBar">
+      <div class="now-step">
+        <span class="now-dot" id="nowDot"></span>
+        <div>
+          <div class="now-main" id="stepHint">Loading…</div>
+          <div class="now-sub" id="stepSub"></div>
+        </div>
+      </div>
+      <div class="timer-box" id="timerBox" title="Click to reset the 30-second clock">
+        <span class="timer-label">CLOCK</span>
+        <span class="timer" id="timer">30</span>
+        <span class="timer-unit">s</span>
+      </div>
+      <button type="button" class="btn" id="btnTimerPause" title="Pause the clock" aria-label="Pause or resume the draft clock">Pause</button>
+      <div class="actions">
+        <button type="button" class="btn" id="btnUndo" title="Undo the last action (Ctrl+Z)">↶ Undo</button>
+        <button type="button" class="btn primary" id="btnComplete" disabled>Complete game → pick winner</button>
+        <button type="button" class="btn" id="btnSummary">Copy summary</button>
+        <button type="button" class="btn" id="btnCsv">CSV</button>
+        <button type="button" class="btn" id="btnExport">Export JSON</button>
+        <button type="button" class="btn" id="btnImport">Import JSON</button>
+        <input type="file" id="fileImport" accept="application/json,.json" hidden />
+        <button type="button" class="btn danger" id="btnReset">Reset series</button>
+      </div>
+    </div>
+
+    <div class="banner" id="seriesBanner" hidden>
+      <span id="seriesBannerText"></span>
+      <button type="button" class="btn primary" id="btnNewSeries">Start a new series</button>
+    </div>
+
+    <section class="side-card log-card" aria-label="Series log">
+      <h3>SERIES LOG <span class="chip" id="logChip">0 games</span></h3>
+      <ol class="series-log" id="seriesLog"></ol>
+    </section>
+  </section>
+
+  <section class="pool-area" aria-label="Champion pool">
+    <div class="pool-head">
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search champion… (press /)" autocomplete="off" spellcheck="false" />
+        <button type="button" class="clear-btn" id="searchClear" hidden aria-label="Clear search">×</button>
+      </div>
+      <div class="tag-filters" id="tagFilters" role="group" aria-label="Filter by tag"></div>
+    </div>
+    <div class="pool-meta">
+      <span id="poolCount">—</span>
+      <span class="pool-hint" id="poolHint"></span>
+    </div>
+    <div class="champ-grid" id="champGrid" role="listbox" aria-label="Champions"></div>
+  </section>
+
+  <aside class="side-area" aria-label="Fearless pool and series log">
+    <section class="side-card">
+      <h3>FEARLESS POOL <span class="chip" id="poolGameChip">Game 1</span></h3>
+      <div class="stats-bar"><div class="stats-fill" id="poolFill"></div></div>
+      <p class="side-stats" id="poolStats">—</p>
+      <ul class="locked-list" id="lockedList"></ul>
+    </section>
+    <section class="side-card legend">
+      <h3>HOW THE LOCK WORKS</h3>
+      <p id="legendText">A champion <b>picked</b> in an earlier game of the series cannot be picked or banned again by either team. Bans do not carry over. (LCK Fearless Draft)</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>Fearless Draft Board · <b>NiceFarm</b> · data: Riot Games Data Dragon <span id="patchLabel"></span></span>
+  <span class="foot-note">League of Legends is a trademark of Riot Games. This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends.</span>
+</footer>
+
+<!-- winner modal -->
+<div class="modal-backdrop" id="winnerModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+    <h2 id="winnerTitle">Game 1 is drafted — who won?</h2>
+    <p class="modal-sub" id="winnerSub">The result feeds the series score and the Fearless pool for the next game.</p>
+    <div class="winner-choices">
+      <button type="button" class="winner-btn blue" id="winA"><span id="winAName">Team A</span><small>Blue side</small></button>
+      <button type="button" class="winner-btn red" id="winB"><span id="winBName">Team B</span><small>Red side</small></button>
+    </div>
+    <button type="button" class="btn ghost" id="winnerCancel">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

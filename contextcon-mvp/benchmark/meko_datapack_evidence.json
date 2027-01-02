@@ -1,0 +1,253 @@
+{
+  "captured_at": "2026-12-31 11:59:56 KST",
+  "meko_cloud": {
+    "datapack_id": "4bbd4d8c-7f09-46ee-9902-4150688185a7",
+    "datapack_name": "teambrain-orders-api",
+    "owner_name": "NiceFarm TeamBrain",
+    "memory_count": 16,
+    "knowledge_documents": 6,
+    "knowledge_status": [
+      "COMPLETED"
+    ],
+    "documents": [
+      {
+        "document_id": "e6a4ab16-b196-491b-baa8-919a4ce7cd36",
+        "name": "STANDARDS.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      },
+      {
+        "document_id": "56d430c0-00d7-461c-9700-b4e8101568fe",
+        "name": "ADR-005-prefixed-ids.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      },
+      {
+        "document_id": "c61e23d4-f436-4112-b730-aa65a63bf447",
+        "name": "ADR-004-problem-json-errors.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      },
+      {
+        "document_id": "216257d3-a13e-4100-8dd5-6e6f1b2d4dfe",
+        "name": "ADR-003-idempotent-post.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      },
+      {
+        "document_id": "38d7a9c3-f8e4-452f-9461-225e57ee07c6",
+        "name": "ADR-002-money-in-cents.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      },
+      {
+        "document_id": "5e58ec46-3a8e-4197-a7c0-1c30f219ec2e",
+        "name": "ADR-001-layering.md",
+        "status": "COMPLETED",
+        "chunks": 1
+      }
+    ],
+    "memories": [
+      {
+        "id": "8246dd03-0f82-4d23-9ba4-66d7fc8e3a00",
+        "agent_id": "codex:orders-api",
+        "kind": "extracted",
+        "created_at": "2026-12-31T02:58:24.021981Z",
+        "text": "The API specification includes a T4 endpoint, GET /customers/{customer_id}/orders, for listing a customer's orders."
+      },
+      {
+        "id": "030421cc-240c-40c1-b6d5-f53a3f6be4b9",
+        "agent_id": "codex:orders-api",
+        "kind": "extracted",
+        "created_at": "2026-12-31T02:58:20.762984Z",
+        "text": "The API specification includes a T3 endpoint, POST /orders/{order_id}/cancel, for canceling an order."
+      },
+      {
+        "id": "b1d41867-d2c9-4ceb-a597-6f49a3a4e825",
+        "agent_id": "claude_code:orders-api",
+        "kind": "extracted",
+        "created_at": "2026-12-31T02:58:17.267938Z",
+        "text": "User's API design specifies the HTTP GET /orders/{order_id} endpoint for fetching a single order by its order ID."
+      },
+      {
+        "id": "0e2ba1e0-8a77-41f4-9aef-e2909499e690",
+        "agent_id": "claude_code:orders-api",
+        "kind": "extracted",
+        "created_at": "2026-12-31T02:58:15.490437Z",
+        "text": "User's API design specifies the HTTP POST /orders endpoint for creating an order in the order system."
+      },
+      {
+        "id": "161ea028-64ea-4f31-87e1-aab7c178f148",
+        "agent_id": "teambrain:coordinator",
+        "kind": "adr",
+        "created_at": "2026-12-31T02:57:37.986347Z",
+        "text": "TEAM ADR (ADR-005-prefixed-ids): # ADR-005 — Prefixed, opaque identifiers Status: accepted Public identifiers are opaque strings with a reso"
+      },
+      {
+        "id": "6a874719-ad09-4283-8cc5-4ef0565d9ef2",
+        "agent_id": "teambrain:coordinator",
+        "kind": "adr",
+        "created_at": "2026-12-31T02:57:36.650755Z",
+        "text": "TEAM ADR (ADR-004-problem-json-errors): # ADR-004 — Errors are RFC 7807 problem+json Status: accepted Errors are raised as a `ProblemError` "
+      },
+      {
+        "id": "142661c4-e1a1-4c12-9607-64cf9d5b3d3c",
+        "agent_id": "teambrain:coordinator",
+        "kind": "adr",
+        "created_at": "2026-12-31T02:57:35.481387Z",
+        "text": "TEAM ADR (ADR-003-idempotent-post): # ADR-003 — POST endpoints accept an Idempotency-Key Status: accepted Every state-changing `POST` endpoi"
+      },
+      {
+        "id": "063bb3f2-965e-4ad6-a2d9-d32d4dcabb15",
+        "agent_id": "teambrain:coordinator",
+        "kind": "adr",
+        "created_at": "2026-12-31T02:57:34.263547Z",
+        "text": "TEAM ADR (ADR-002-money-in-cents): # ADR-002 — Money is an integer in minor units Status: accepted We store and transport money as integers "
+      },
+      {
+        "id": "afac28a4-9013-4d05-937a-74546146deef",
+        "agent_id": "teambrain:coordinator",
+        "kind": "adr",
+        "created_at": "2026-12-31T02:57:33.080566Z",
+        "text": "TEAM ADR (ADR-001-layering): # ADR-001 — Layering: router → service → repository Status: accepted Routers parse the request into a Pydantic "
+      },
+      {
+        "id": "34962213-26b5-44c7-a797-da44495efa86",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:31.36727Z",
+        "text": "TEAM RULE R6: DB access goes through repository functions that take `conn`.. Routers and services never open a connection. Every repository "
+      },
+      {
+        "id": "895aa966-1d5f-4084-8302-3e66ca8085ad",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:30.252189Z",
+        "text": "TEAM RULE R5: Order ids carry the `ord_` prefix.. Order ids are strings that start with `ord_` (generate them with `new_order_id()` → `f\"ord"
+      },
+      {
+        "id": "8d4e1e80-e9a7-406a-ab38-4a3630c5226c",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:29.165223Z",
+        "text": "TEAM RULE R4: Money is integer minor units (cents).. Amounts MUST be integers in minor units (cents) — for example `amount_cents: int`. Neve"
+      },
+      {
+        "id": "98d71a1b-0ac5-456b-9852-f2549ea82f3e",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:28.079091Z",
+        "text": "TEAM RULE R3: Bodies are Pydantic v2 models with `extra=\"forbid\"`.. Every request and response body MUST be a Pydantic v2 `BaseModel` whose "
+      },
+      {
+        "id": "a073ae59-905b-48d8-83a5-0a4dae54ac53",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:26.986015Z",
+        "text": "TEAM RULE R2: Route handlers are named `handle_<resource>_<action>`.. FastAPI route handlers MUST be named `handle_<resource>_<action>` (for"
+      },
+      {
+        "id": "1a6639e1-f9fa-4fd6-a8bf-9352a6da7bcf",
+        "agent_id": "teambrain:coordinator",
+        "kind": "rule",
+        "created_at": "2026-12-31T02:57:25.84647Z",
+        "text": "TEAM RULE R1: Errors are RFC 7807 problem+json.. Every error response MUST use the media type `application/problem+json` and carry the field"
+      },
+      {
+        "id": "61a4ea15-19ed-433f-a297-e55975293bd9",
+        "agent_id": "claude_code:orders-api",
+        "kind": "decision",
+        "created_at": "2026-12-31T02:55:05.927036Z",
+        "text": "DECISION (ADR-006, made in the claude_code design session): Cancelling an order is a soft state change, never a DELETE. Set orders.status='c"
+      }
+    ],
+    "artifacts": [
+      {
+        "filename": "review_meko_T4.md",
+        "content_hash": "c90316060e471c9db3a05d065bbcdc1d2f90ee845883ff3979db6d8d01c0714d",
+        "created_at": "2026-12-31T02:59:47Z"
+      },
+      {
+        "filename": "review_meko_T3.md",
+        "content_hash": "ae303a255e17f4fe86242bf870225d8bfc813d60eab3c59f45557d345d0512f8",
+        "created_at": "2026-12-31T02:59:44Z"
+      },
+      {
+        "filename": "review_meko_T2.md",
+        "content_hash": "6b4314465cb54e2ee96c163ece8ce4185a9741686e15ac28b848f6475c771530",
+        "created_at": "2026-12-31T02:59:41Z"
+      },
+      {
+        "filename": "review_meko_T1.md",
+        "content_hash": "0724718876ed9eb62607bc9a52ed3ee4a8af8465b009ce7b7fc7cb0dac56e1bc",
+        "created_at": "2026-12-31T02:59:38Z"
+      },
+      {
+        "filename": "review_meko_T4.md",
+        "content_hash": "f41ca4b7108dc2d27c301c50c5ef2e9502a052acf093b3c9fe9b353922458416",
+        "created_at": "2026-12-31T02:59:27Z"
+      },
+      {
+        "filename": "review_meko_T3.md",
+        "content_hash": "450aa27552684fb7c551a98408a7d3fe4b5c91306c22012e847f65958feb40c8",
+        "created_at": "2026-12-31T02:59:24Z"
+      },
+      {
+        "filename": "review_meko_T2.md",
+        "content_hash": "338dcb082cef6973593d3766013680564b07a5f01b36675e73c3bf7080e5124b",
+        "created_at": "2026-12-31T02:59:21Z"
+      },
+      {
+        "filename": "review_meko_T1.md",
+        "content_hash": "73f91fad79b6cf46c44f44d89a02a59f0a3a7847863c7909f4e9a78e4b9e60be",
+        "created_at": "2026-12-31T02:59:18Z"
+      },
+      {
+        "filename": "review_meko_T3.md",
+        "content_hash": "060e14b8ea286ecb60d316c1ed375a32006a7a748cc55f8eef98b04745ac33c3",
+        "created_at": "2026-12-31T02:58:50Z"
+      },
+      {
+        "filename": "review_meko_T4.md",
+        "content_hash": "114b2436090652860256560667aca57998c7f91a26656fcba62abc0c1ffdd150",
+        "created_at": "2026-12-31T02:58:22Z"
+      },
+      {
+        "filename": "review_meko_T3.md",
+        "content_hash": "44849fd1dfb8aa6dbb8b8aa7fc761d21dbd5a86f73c8fde3c08daac587c8ab11",
+        "created_at": "2026-12-31T02:58:19Z"
+      },
+      {
+        "filename": "review_meko_T2.md",
+        "content_hash": "c01b2145084cc32f6536a9de49967c841e57541ba8a9493eee3734b345088c13",
+        "created_at": "2026-12-31T02:58:16Z"
+      },
+      {
+        "filename": "review_meko_T1.md",
+        "content_hash": "a80d3d732a4153575c0c6f1414cf57f7eaef53414697508a54d6b796405b431a",
+        "created_at": "2026-12-31T02:58:13Z"
+      },
+      {
+        "filename": "review_meko_T4.md",
+        "content_hash": "c7400bd8dffc73a08e185d709dac947d61408dd58b5f6b827e11bd6dd2b00c88",
+        "created_at": "2026-12-31T02:56:16Z"
+      },
+      {
+        "filename": "review_meko_T3.md",
+        "content_hash": "fb46152682bab43bc875e4bb675900771d355b228beacde9224f98a3ef050122",
+        "created_at": "2026-12-31T02:56:13Z"
+      },
+      {
+        "filename": "review_meko_T2.md",
+        "content_hash": "11be64ea786a2ce3ea2b3737cf50fa29451d25bb03b15a21ff1b3631d45db196",
+        "created_at": "2026-12-31T02:56:10Z"
+      },
+      {
+        "filename": "review_meko_T1.md",
+        "content_hash": "523a19819b707c390556267e1aec8f64a673be65679ddda1b661565972473421",
+        "created_at": "2026-12-31T02:56:08Z"
+      }
+    ]
+  },
+  "note": "Read back from Meko Cloud with GET /datapacks, /knowledge-bases/documents, /artifacts and the MCP memory_get_all tool. No credentials are included."
+}

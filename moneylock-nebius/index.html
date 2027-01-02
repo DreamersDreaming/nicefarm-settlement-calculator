@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoneyLock Settlement Analyst · Nebius Token Factory</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">NiceFarm · MoneyLock × Nebius Token Factory</p>
+      <h1>MoneyLock Settlement Analyst</h1>
+      <p class="lead">
+        농산물 정산 배치의 <strong>결정론적 판정(PASS / REVIEW / HOLD / CONFLICT)</strong>을
+        Nebius Token Factory 모델이 <strong>한국어 심사 메모와 질의응답</strong>으로 풀어 씁니다.
+        금액과 판정은 규칙 엔진(<code>moneylock/verdict/v1</code>)이 계산하고, LLM은 설명과 서면 초안만 작성합니다.
+      </p>
+      <p class="badge-row">
+        <span class="badge">Rule engine: deterministic</span>
+        <span class="badge">LLM: explanation only</span>
+        <span class="badge">Synthetic demo data</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card byok" aria-labelledby="byok-title">
+      <div class="card-head">
+        <h2 id="byok-title">1. Nebius Token Factory 연결</h2>
+        <span id="conn-state" class="state state-idle">키 미입력 · 데모 모드</span>
+      </div>
+      <p class="hint">
+        API 키는 이 브라우저에서 <code>api.tokenfactory.nebius.com/v1</code>로만 직접 전송됩니다.
+        서버는 없으며, 키는 저장을 체크한 경우에만 이 브라우저의 <code>localStorage</code>에 남습니다.
+      </p>
+      <div class="field-grid">
+        <label class="field field-wide">
+          <span>Nebius Token Factory API Key</span>
+          <input id="api-key" type="password" autocomplete="off" placeholder="nt-..." spellcheck="false">
+        </label>
+        <label class="field">
+          <span>모델</span>
+          <select id="model-select"></select>
+        </label>
+        <label class="check">
+          <input id="remember-key" type="checkbox">
+          <span>이 브라우저에 키 저장</span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button id="btn-connect" class="btn" type="button">연결 확인 · 모델 불러오기</button>
+        <button id="btn-forget" class="btn btn-ghost" type="button">저장된 키 지우기</button>
+      </div>
+      <p id="conn-msg" class="msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="batch-title">
+      <div class="card-head">
+        <h2 id="batch-title">2. 시연 배치 — 2026년 11월 출하 05~08일</h2>
+        <span class="state state-ok">합성 데이터 · 실제 정산 아님</span>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div class="table-wrap">
+        <table class="lots">
+          <thead>
+            <tr>
+              <th>출하 번호</th>
+              <th>품목</th>
+              <th>청구</th>
+              <th>입금</th>
+              <th>판정</th>
+              <th>사유</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lot-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint">
+        판정 우선순위: <strong>CONFLICT &gt; HOLD &gt; REVIEW &gt; PASS</strong>.
+        PASS 건만 선지급 한도(입금액의 50%)에 산입됩니다.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="ask-title">
+      <div class="card-head">
+        <h2 id="ask-title">3. 심사 메모 · 질문</h2>
+        <span id="usage" class="state state-idle">대기</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-memo-batch" class="btn btn-primary" type="button">배치 전체 심사 메모 생성</button>
+      </div>
+      <form id="ask-form" class="ask">
+        <label class="field field-wide">
+          <span>배치에 대해 질문하기</span>
+          <input id="ask-input" type="text" placeholder="예: 왜 S-1106-C가 보류인가요? / 금융사에 제출할 요약을 써 주세요" autocomplete="off">
+        </label>
+        <button class="btn" type="submit">질문</button>
+      </form>
+      <div id="output" class="output" aria-live="polite">
+        <p class="placeholder">버튼을 누르면 결과가 여기에 표시됩니다. API 키가 없으면 규칙 기반 데모 템플릿으로 동작합니다.</p>
+      </div>
+    </section>
+
+    <section class="card small" aria-labelledby="about-title">
+      <h2 id="about-title">데이터와 한계</h2>
+      <ul>
+        <li>배치 데이터: <code>data/lots.json</code> — 전부 합성 수치이며 실존 거래처·개인정보·계좌번호가 없습니다.</li>
+        <li>같은 입력이면 늘 같은 판정이 나오도록 금액 계산과 판정은 LLM이 아니라 고정 규칙 엔진이 수행합니다.</li>
+        <li>Nebius 모델은 판정·금액을 바꾸지 말고 인용하도록 시스템 프롬프트로 제한받습니다. 결과는 참고용 초안이며 최종 판단은 사람이 합니다.</li>
+        <li>국내외 원문·출처: <a href="../moneylock-agentic/" rel="noopener">MoneyLock Attestation Site</a> ·
+            <a href="../moneylock-demo/" rel="noopener">MoneyLock Demo</a> ·
+            <a href="https://github.com/DreamersDreaming/nicefarm-settlement-calculator" rel="noopener">GitHub</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>© 2026 좋은농장(NiceFarm) · MoneyLock · MIT License</p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

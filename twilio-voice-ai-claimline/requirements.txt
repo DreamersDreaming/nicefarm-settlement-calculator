@@ -1,0 +1,6 @@
+# ClaimLine server — standard library + these packages only (no Twilio SDK required)
+fastapi>=0.110
+uvicorn>=0.29
+websockets>=12
+# dev/test convenience (Playwright is only needed for tools/web_check.py)
+# playwright>=1.45

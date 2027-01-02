@@ -1,0 +1,53 @@
+{
+  "schema": "moneylock.longtail.tool/1",
+  "name": "moneylock.longtail",
+  "version": "1.0.0",
+  "description": "Valuation and risk decisions for fresh-produce receivables financed in USDC. Every number in a decision names the CoinGecko endpoint it came from, and every decision set has one canonical record with a SHA-256 that can be anchored on Solana.",
+  "artifacts": {
+    "decisions": "api/decisions.json",
+    "snapshot": "api/oracle-snapshot.json",
+    "attestation": "api/attestation.json (present only after a devnet anchor)"
+  },
+  "tools": [
+    {
+      "name": "valuate_settlement_batch",
+      "description": "Run policy v1.0.0 over a settlement batch and a price snapshot. Deterministic: same inputs, same record hash. Implementations: tools/decide.py (authoritative) and js/decide.mjs (browser twin).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "snapshot": { "type": "object", "description": "A Coingecko oracle snapshot in the schema api/oracle-snapshot.json uses." },
+          "batch": { "type": "object", "description": "Lots with verified_krw, shipped, due, buyer and settlement.verdict, as in data/lots.json." },
+          "policy": { "type": "object", "description": "Optional policy overrides; every key must exist in the published policy." },
+          "evaluated_at": { "type": "string", "description": "ISO-8601 time to evaluate at. Defaults to the snapshot time; use a real clock to make staleness bite." }
+        },
+        "required": ["snapshot", "batch"]
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "book_decision": { "enum": ["PASS", "REVIEW", "HOLD", "CONFLICT"] },
+          "lots": { "type": "array", "description": "Per lot: decision, advance_usdc, checks[] with value, limit and source id." },
+          "record_sha256": { "type": "string", "description": "SHA-256 of the canonical record — the value an attestation carries." },
+          "anchor_memo": { "type": "string", "description": "The Memo program string for the Solana devnet transaction." }
+        }
+      }
+    },
+    {
+      "name": "read_decisions",
+      "description": "Read the published decision set for the current batch (HTTP GET api/decisions.json).",
+      "input": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "verify_record",
+      "description": "Recompute the decisions from the published snapshot and compare the record hash, per-lot decisions and totals. Command: python3 sdk/verify.py (exit 0 = match).",
+      "input": { "type": "object", "properties": {} }
+    }
+  ],
+  "policy": {
+    "version": "1.0.0",
+    "precedence": "CONFLICT > HOLD > REVIEW > PASS",
+    "declined": "HOLD and CONFLICT lots receive no advance",
+    "advance": "PASS 50% · REVIEW 45% of the verified receivable, capped by lot (25%) and buyer (40%) exposure"
+  },
+  "attribution": "Price data by CoinGecko API — https://www.coingecko.com/en/api"
+}

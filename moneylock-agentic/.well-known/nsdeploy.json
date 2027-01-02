@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "moneylock_attestation",
+      "front_man": "attestation_agent",
+      "aliases": [
+        "moneylock_attestation",
+        "attestation_agent"
+      ],
+      "url": "moneylock_attestation"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "moneylock_attestation"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "service": "orders-api",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "POST /orders — create an order",
+      "agent": "claude_code",
+      "ticket": "Implement the create-order endpoint for the orders-api FastAPI service: POST /orders. Request body: customer_id, items (list of {sku, quantity, unit_price}), currency. Response: the created order with id, customer_id, status, total amount, and created_at. Persist the order and its items using the orders and order_items tables. Reject an empty items list with a 422 error."
+    },
+    {
+      "id": "T2",
+      "title": "GET /orders/{order_id} — fetch one order",
+      "agent": "claude_code",
+      "ticket": "Implement the get-order endpoint for the orders-api FastAPI service: GET /orders/{order_id}. Return the order with id, customer_id, status, total amount, and items. If the order does not exist, return a 404 error response."
+    },
+    {
+      "id": "T3",
+      "title": "POST /orders/{order_id}/cancel — cancel an order",
+      "agent": "codex",
+      "ticket": "Implement the cancel-order endpoint for the orders-api FastAPI service: POST /orders/{order_id}/cancel. Mark the order as cancelled and return the updated order. If the order does not exist return 404; if it cannot be cancelled return a 409 error response."
+    },
+    {
+      "id": "T4",
+      "title": "GET /customers/{customer_id}/orders — list a customer's orders",
+      "agent": "codex",
+      "ticket": "Implement the list-orders endpoint for the orders-api FastAPI service: GET /customers/{customer_id}/orders. Return the customer's orders (id, status, total amount, created_at), newest first, with pagination parameters limit and offset."
+    }
+  ]
+}
